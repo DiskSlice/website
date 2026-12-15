@@ -1,0 +1,19 @@
+{
+  "name": "diskslice-website",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The site of DiskSlice, the free offline disk space analyzer for Windows",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "images": "node scripts/images.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/hanken-grotesk": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "astro": "7.3.8"
+  }
+}

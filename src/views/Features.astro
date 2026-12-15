@@ -1,0 +1,368 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Icon from "../components/Icon.astro";
+import { FEATURE_GROUPS, CLI_COMMANDS, EXPORTS, RULE_AREAS, RULE_COUNT } from "../data/features";
+import { APP_NAME } from "../site";
+
+const ADMIN = [
+  "The NTFS master file table reader: much faster, and it includes folders with restricted access",
+  "Shadow-copy sizes",
+  "The full NTFS metadata breakdown",
+  "The write monitor, which shows which processes write to disk",
+  "Live map updates from the NTFS change journal",
+];
+const GROUP_COLORS: Record<string, string> = { analyze: "var(--c1)", clean: "var(--c3)", safety: "var(--risk-safe)" };
+const toc = [
+  ...FEATURE_GROUPS.map((g) => ({ id: g.id, title: g.title, c: GROUP_COLORS[g.id] ?? "var(--c1)" })),
+  { id: "admin", title: "Administrator rights", c: "var(--c4)" },
+  { id: "cli", title: "Command line", c: "var(--c5)" },
+  { id: "exports", title: "Exports", c: "var(--c2)" },
+  { id: "portable", title: "Portable mode", c: "var(--slice)" },
+];
+const n = (id: string) => String(toc.findIndex((t) => t.id === id) + 1).padStart(2, "0");
+const maxArea = Math.max(...RULE_AREAS.map(([, c]) => c));
+---
+<Base title="Features" description={`Everything ${APP_NAME} does: scanning, charts, the "Can I delete this?" knowledge base, quarantine, hidden space, snapshots, duplicates, cleaners, exports and the command line.`}>
+  <PageHead title="Everything it does." crumb="features" lead={`Grouped as in the app's sidebar. All of it works offline, and all of it is in the free download.`} />
+
+  <div class="wrap sheet body">
+    <nav class="idx toc" aria-label="On this page">
+      <span class="eyebrow">On this page</span>
+      <ol>
+        {toc.map((t, i) => (
+          <li style={`--c:${t.c}`}><a href={`#${t.id}`}><b class="mono">{String(i + 1).padStart(2, "0")}</b>{t.title}</a></li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="content">
+      {FEATURE_GROUPS.map((g) => (
+        <section class="block" id={g.id} style={`--c:${GROUP_COLORS[g.id]}`}>
+          <span class="eyebrow"><b>{n(g.id)}</b> / {g.title}</span>
+          <h2>{g.lead}</h2>
+          <div class="feats">
+            {g.items.map((f) => (
+              <article class="feat card">
+                <h3><span class="f-ic"><Icon name={f.icon} size={18} /></span>{f.title}</h3>
+                <ul>{f.points.map((p) => <li>{p}</li>)}</ul>
+              </article>
+            ))}
+          </div>
+          {g.id === "safety" && (
+            <div class="areas card">
+              <h3>The {RULE_COUNT} built-in rules, by area</h3>
+              <ul>
+                {RULE_AREAS.map(([area, c]) => (
+                  <li>
+                    <span>{area}</span>
+                    <i style={`--w:${(c / maxArea) * 100}%`}></i>
+                    <b class="mono">{c}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      ))}
+
+      <section class="block" id="admin" style="--c:var(--c4)">
+        <span class="eyebrow"><b>{n("admin")}</b> / Administrator rights</span>
+        <h2>Standard rights first.</h2>
+        <p class="intro">
+          {APP_NAME} starts with standard rights and never elevates on its own. Restart as Administrator turns on the parts
+          below. Without them, it does what it can and says what it could not measure.
+        </p>
+        <ul class="ticks">
+          {ADMIN.map((a) => <li><Icon name="admin" size={17} />{a}</li>)}
+        </ul>
+      </section>
+
+      <section class="block" id="cli" style="--c:var(--c5)">
+        <span class="eyebrow"><b>{n("cli")}</b> / Command line</span>
+        <h2>Every feature, scriptable.</h2>
+        <p class="intro">
+          <code class="code-inline">diskslice-cli.exe</code> sits next to the app. Every command accepts
+          <code class="code-inline">--json</code>, <code class="code-inline">--quiet</code> and
+          <code class="code-inline">--portable</code>. Removal needs <code class="code-inline">--yes</code>, and
+          <code class="code-inline">--dry-run</code> prints the preview only.
+        </p>
+        <div class="cmds" role="table" aria-label="Commands">
+          {CLI_COMMANDS.map(([cmd, what]) => (
+            <div class="cmd" role="row">
+              <code role="cell">{cmd}</code>
+              <span role="cell">{what}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="block" id="exports" style="--c:var(--c2)">
+        <span class="eyebrow"><b>{n("exports")}</b> / Exports</span>
+        <h2>Take the results with you.</h2>
+        <p class="intro">From the app or with <code class="code-inline">diskslice-cli export</code>. CSV and JSON can be imported back.</p>
+        <ul class="exports">
+          {EXPORTS.map(([fmt, what]) => (
+            <li class="card"><b class="mono">{fmt}</b><span>{what}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="block" id="portable" style="--c:var(--slice)">
+        <span class="eyebrow"><b>{n("portable")}</b> / Portable mode</span>
+        <h2>From a folder, without installing.</h2>
+        <p class="intro">
+          Put an empty <code class="code-inline">portable.flag</code> file next to <code class="code-inline">DiskSlice.exe</code>,
+          or start it with <code class="code-inline">--portable</code>. Settings, snapshots, the log and your own rules then live
+          in a <code class="code-inline">DiskSliceData</code> folder next to the program.
+        </p>
+        <p class="intro">
+          The app can also add a “Scan with DiskSlice” entry to Explorer's right-click menu. It is off until you turn it on in
+          Settings.
+        </p>
+        <a class="btn btn-primary" href="/download/"><Icon name="download" />Download</a>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // The contents list marks the section being read.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>(".toc a")].map((a) => [a.hash.slice(1), a]));
+  const mark = (id: string) => links.forEach((a, k) => (k === id ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) if (e.isIntersecting) mark(e.target.id);
+    },
+    { rootMargin: "-30% 0px -60% 0px" },
+  );
+  document.querySelectorAll(".block").forEach((b) => io.observe(b));
+</script>
+
+<style>
+  .body {
+    padding: 56px 0 104px;
+  }
+  .toc ol {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .toc a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: var(--r);
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 560;
+    font-size: 0.95rem;
+  }
+  .toc a:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .toc a[aria-current] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: inset 3px 0 0 var(--c);
+  }
+  .toc a b {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--c) var(--label-ink), var(--text));
+  }
+  .content {
+    display: grid;
+    gap: 96px;
+    min-width: 0;
+  }
+  .block {
+    display: grid;
+    gap: 18px;
+    scroll-margin-top: 96px;
+  }
+  .block h2 {
+    max-width: 24ch;
+  }
+  .intro {
+    max-width: 68ch;
+    color: var(--muted);
+  }
+  .feats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .feat {
+    padding: 22px 22px 24px;
+  }
+  .feat h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .f-ic {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r);
+    color: var(--c);
+    background: color-mix(in srgb, var(--c) 13%, transparent);
+  }
+  .feat ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feat li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .feat li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 8px;
+    height: 2px;
+    background: var(--c);
+  }
+  .areas {
+    padding: 22px 24px;
+  }
+  .areas h3 {
+    margin-bottom: 14px;
+  }
+  .areas ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .areas li {
+    display: grid;
+    grid-template-columns: 210px 1fr 36px;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+  .areas i {
+    height: 8px;
+    width: var(--w);
+    border-radius: 2px;
+    background: var(--c);
+  }
+  .areas b {
+    text-align: right;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .ticks {
+    display: grid;
+    gap: 10px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ticks li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+  .ticks :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: var(--c);
+  }
+  .cmds {
+    border-radius: var(--r-lg);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .cmd {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 20px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .cmd:last-child {
+    border-bottom: 0;
+  }
+  .cmd code {
+    color: var(--slice);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+  .cmd span {
+    font-size: 0.9rem;
+    color: var(--panel-muted);
+  }
+  .exports {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .exports li {
+    display: grid;
+    gap: 4px;
+    padding: 16px 18px;
+  }
+  .exports b {
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--c) var(--label-ink), var(--text));
+  }
+  .exports span {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .block > .btn {
+    justify-self: start;
+    margin-top: 6px;
+  }
+  @media (max-width: 900px) {
+    .toc {
+      display: none;
+    }
+    .body {
+      padding-top: 40px;
+    }
+  }
+  @media (max-width: 700px) {
+    .feats,
+    .exports {
+      grid-template-columns: 1fr;
+    }
+    .cmd {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .areas li {
+      grid-template-columns: 1fr 36px;
+    }
+    .areas i {
+      display: none;
+    }
+  }
+</style>

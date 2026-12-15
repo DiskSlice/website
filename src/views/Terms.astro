@@ -1,0 +1,72 @@
+---
+// The same text as TERMS.txt in the app repository, which the installer shows
+// before installing: keep the two in step.
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { APP_NAME, COMPANY, SOURCE } from "../site";
+---
+<Base title="Terms of use" description={`How ${APP_NAME} is meant to be used, and what is and is not promised.`}>
+  <PageHead
+    title="Terms of use."
+    crumb="terms"
+    lead={`${APP_NAME} only removes what you choose, after you confirm. These terms say what we promise and what we do not. Version 1, 15 December 2026.`}
+  />
+  <div class="wrap"><article class="prose">
+    <p>
+      {APP_NAME} is free software published by {COMPANY.name}, Romania. You may use, copy, change and share it under the
+      <a href={`${SOURCE}/blob/main/LICENSE`}>GNU Affero General Public License</a>, version 3 or later. These terms explain
+      how {APP_NAME} is meant to be used and what we do and do not promise. They take nothing away from the rights the license
+      gives you; where the two differ, the license decides.
+    </p>
+
+    <h2>1. You decide what is removed</h2>
+    <p>
+      {APP_NAME} never removes anything on its own. Before any removal it shows the exact items and the space they free, and
+      it acts only after you confirm. By default, items are moved to a quarantine folder on the same drive, from which you can
+      restore them during the retention period you set (7 days unless you change it). The Recycle Bin and permanent deletion
+      are used only when you choose them, and permanent deletion cannot be undone.
+    </p>
+
+    <h2>2. Explanations are guidance, not a guarantee</h2>
+    <p>
+      The built-in rules describe what a folder usually is and what removing it usually costs. They cannot know every program,
+      every version or how you use your PC. A folder described as a cache that programs rebuild can still hold something you
+      need, and a folder the rules do not know may matter to you. Look before you remove; when unsure, leave it, or use
+      quarantine so that you can restore it.
+    </p>
+
+    <h2>3. Keep backups</h2>
+    <p>
+      Removing files is your decision and your responsibility. Back up anything you cannot afford to lose before you remove
+      anything, and before you run the Windows tools and commands that {APP_NAME} shows (for example DISM, Disk Cleanup,
+      <code>powercfg</code>, <code>docker system prune</code> or disk compaction). {APP_NAME} shows such commands in full;
+      running them is your choice.
+    </p>
+
+    <h2>4. No warranty</h2>
+    <p>
+      {APP_NAME} is provided "as is", without warranty of any kind, express or implied, including fitness for a particular
+      purpose, as sections 15 and 16 of the license state.
+    </p>
+
+    <h2>5. Limitation of liability</h2>
+    <p>
+      To the fullest extent permitted by applicable law, {COMPANY.name} is not liable for any loss or damage arising from the
+      use of {APP_NAME} or from being unable to use it, including the loss or corruption of files or data that you chose to
+      quarantine, move or delete, and loss of time, use or profit. Nothing in these terms limits liability that the law does
+      not allow to be limited, such as liability for intent or gross negligence, or rights that consumers have by law.
+    </p>
+
+    <h2>6. Privacy</h2>
+    <p>
+      {APP_NAME} works on your PC. Scans, snapshots, the removal journal and settings stay there. The only request it makes on
+      its own is a daily check for a new version, which you can turn off. Details: <a href="/privacy/">Privacy</a>.
+    </p>
+
+    <h2>7. Changes, law and contact</h2>
+    <p>
+      We may update these terms with a new version of {APP_NAME}; the version you install comes with its own copy. These terms
+      are governed by Romanian law. Questions: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
+    </p>
+  </article></div>
+</Base>

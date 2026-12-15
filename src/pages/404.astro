@@ -1,0 +1,91 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+
+// The main pages, as a way on.
+const pages = [
+  { href: "/features/", icon: "sunburst", label: "Features" },
+  { href: "/download/", icon: "download", label: "Download" },
+  { href: "/faq/", icon: "question", label: "Questions and answers" },
+  { href: "/privacy/", icon: "lock", label: "Privacy" },
+];
+---
+<Base title="Page not found" description="This page doesn't exist." noindex>
+  <section class="nf grid-bg">
+    <div class="wrap">
+      <span class="code mono">0 bytes found</span>
+      <h1>This page doesn't exist.</h1>
+      <p class="lead">It may have moved, or the link has a typo.</p>
+      <div class="go">
+        <a class="btn btn-primary btn-lg" href="/">Home page</a>
+        <a class="btn btn-line btn-lg" href="/features/">All features</a>
+      </div>
+      <ul class="pop">
+        {pages.map((p) => (
+          <li><a class="card" href={p.href}><Icon name={p.icon} size={20} />{p.label}<span aria-hidden="true">→</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding: clamp(72px, 10vw, 140px) 0 120px;
+  }
+  .nf .wrap {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  .code {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    color: color-mix(in srgb, var(--risk-critical) var(--chip-ink), var(--text));
+    background: color-mix(in srgb, var(--risk-critical) 12%, transparent);
+  }
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pop {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pop a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .pop a:hover {
+    border-color: var(--text);
+  }
+  .pop :global(svg) {
+    color: var(--dim);
+  }
+  .pop span {
+    margin-left: auto;
+    color: var(--dim);
+  }
+  @media (max-width: 800px) {
+    .pop {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .pop {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

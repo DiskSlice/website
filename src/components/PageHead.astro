@@ -1,0 +1,20 @@
+---
+// The top of text pages: a path like an address bar, a wide title, and the
+// capacity bar as a rule under it.
+interface Props {
+  title: string;
+  lead?: string;
+  /** The page's name in the path line; the title when omitted. */
+  crumb?: string;
+}
+const { title, lead, crumb } = Astro.props;
+---
+<section class="page-head grid-bg">
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/">diskslice.com</a> <span aria-hidden="true">/</span> <span aria-current="page">{(crumb ?? title).toLowerCase()}</span></nav>
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+    <div class="capbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>

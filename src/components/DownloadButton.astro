@@ -1,0 +1,34 @@
+---
+import Icon from "./Icon.astro";
+import { DOWNLOAD, DOWNLOAD_READY, LATEST_VERSION } from "../site";
+
+interface Props {
+  small?: boolean;
+  large?: boolean;
+  /** The amber slice button, for the main download of a page. */
+  slice?: boolean;
+}
+const { small = false, large = false, slice = false } = Astro.props;
+const cls = ["btn", slice ? "btn-slice" : "btn-primary", { "btn-sm": small, "btn-lg": large }];
+// Until the installer is published, the button leads to the download page, which says it's coming.
+const href = DOWNLOAD_READY ? DOWNLOAD : "/download/";
+const text = small ? "Download" : "Download for Windows";
+// Before the release a screen reader hears the visible words ("Download for
+// Windows soon") and what they mean; the name starts with the visible text,
+// so voice control finds the button by what it shows.
+const label = DOWNLOAD_READY ? undefined : `${text} soon, not released yet`;
+---
+<a class:list={cls} href={href} data-windows-only={DOWNLOAD_READY ? "" : undefined} aria-label={label}>
+  {!small && <Icon name="windows" size={17} />}
+  {text}
+  <span class="ver">{DOWNLOAD_READY ? `v${LATEST_VERSION}` : "soon"}</span>
+</a>
+
+<style>
+  .ver {
+    font: 500 0.7rem/1 var(--mono);
+    padding: 4px 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+</style>

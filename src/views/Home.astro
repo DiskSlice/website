@@ -1,0 +1,1333 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import Shot from "../components/Shot.astro";
+import Sunburst from "../components/Sunburst.astro";
+import { FAQ } from "../data/faq";
+import { RULE_COUNT } from "../data/features";
+import { DEMO_DRIVE, DEMO_CAPACITY_GB, fmtGB } from "../data/demo";
+import { APP_NAME, LATEST_VERSION, SITE, COMPANY, SOURCE, DOWNLOAD, DOWNLOAD_READY } from "../site";
+
+const description =
+  "Free disk space analyzer for Windows 10 and 11. See where your space went, what each folder is and what removing it costs. Works offline.";
+
+// What the app is, for search engines: only facts the page states.
+const app = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: APP_NAME,
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Windows 10, Windows 11",
+  softwareVersion: LATEST_VERSION,
+  url: `${SITE}/`,
+  image: `${SITE}/og.png`,
+  isAccessibleForFree: true,
+  license: "https://www.gnu.org/licenses/agpl-3.0.html",
+  codeRepository: SOURCE,
+  ...(DOWNLOAD_READY ? { downloadUrl: DOWNLOAD } : {}),
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@type": "Organization", name: "Software Hive S.R.L.", url: COMPANY.site },
+};
+const website = { "@context": "https://schema.org", "@type": "WebSite", name: APP_NAME, url: `${SITE}/` };
+
+const COLORS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--slice)", "var(--c6)"];
+const used = DEMO_DRIVE.gb!;
+const top = DEMO_DRIVE.children!.map((c, i) => ({ name: c.name, gb: c.gb!, c: COLORS[i % COLORS.length] }));
+
+// Rows of the "Can I delete this?" table: real rules from the app's knowledge
+// base (crates/diskslice-rules/rules), on the invented demo drive.
+type Row = {
+  path: string;
+  gb: number;
+  tier: "safe" | "app" | "critical" | "unknown";
+  verdict: string;
+  title: string;
+  owner: string;
+  text: string;
+  offers: { label: string; cmd?: string; admin?: boolean }[];
+};
+const rows: Row[] = [
+  {
+    path: "C:\\Users\\you\\AppData\\Local\\npm-cache",
+    gb: 4.6,
+    tier: "safe",
+    verdict: "Rebuildable cache",
+    title: "npm cache",
+    owner: "Node.js",
+    text: "Package tarballs and metadata npm downloaded. npm downloads them again when needed; installs are slower and need a connection until the cache is refilled.",
+    offers: [{ label: "Clear the npm cache", cmd: "npm cache clean --force" }, { label: "Or quarantine it, with 7 days to restore" }],
+  },
+  {
+    path: "C:\\Projects\\engine\\target",
+    gb: 14,
+    tier: "safe",
+    verdict: "Rebuildable cache",
+    title: "Rust build output (target)",
+    owner: "Rust",
+    text: "Compiled artifacts and incremental build data for a Cargo project. cargo build recreates them; the next build takes longer.",
+    offers: [{ label: "Remove build output (run in the project folder)", cmd: "cargo clean" }, { label: "Or quarantine it, with 7 days to restore" }],
+  },
+  {
+    path: "C:\\Users\\you\\AppData\\Local\\NVIDIA\\DXCache",
+    gb: 2.2,
+    tier: "safe",
+    verdict: "Rebuildable cache",
+    title: "NVIDIA DirectX shader cache",
+    owner: "NVIDIA",
+    text: "Compiled DirectX shaders stored by the NVIDIA driver so games do not compile them again. The driver rebuilds the cache, but deleting it causes temporary in-game stutter and longer loading while shaders recompile.",
+    offers: [{ label: "Quarantine it, with 7 days to restore" }],
+  },
+  {
+    path: "C:\\Users\\you\\AppData\\Local\\Docker\\wsl\\disk\\docker_data.vhdx",
+    gb: 18,
+    tier: "app",
+    verdict: "App data",
+    title: "Docker Desktop data disk",
+    owner: "Docker Desktop",
+    text: "The virtual disk where Docker Desktop stores images, containers, volumes and build cache. It does not shrink automatically when images are removed. Deleting it removes all Docker data, including volumes.",
+    offers: [{ label: "Show Docker disk usage", cmd: "docker system df" }, { label: "Remove what Docker no longer uses", cmd: "docker system prune" }, { label: "Then compact the disk, with guidance" }],
+  },
+  {
+    path: "C:\\Users\\you\\Documents\\archive.pst",
+    gb: 3.8,
+    tier: "app",
+    verdict: "App data",
+    title: "Outlook data file (.pst)",
+    owner: "Microsoft Outlook",
+    text: "An Outlook data file holding mail, contacts and calendar items, used for POP accounts and archives. It may be the only copy of that mail; deleting it loses it permanently unless a backup exists.",
+    offers: [{ label: "Open it in Outlook and use Mailbox Cleanup or Archive" }],
+  },
+  {
+    path: "C:\\Windows\\WinSxS",
+    gb: 9.6,
+    tier: "critical",
+    verdict: "Windows component",
+    title: "Windows component store (WinSxS)",
+    owner: "Windows",
+    text: "Stores the Windows components used by Windows Update, optional features and system repair. Most files are hard links shared with System32, so the folder looks larger than the space it really uses.",
+    offers: [{ label: "Remove superseded components", cmd: "DISM /Online /Cleanup-Image /StartComponentCleanup", admin: true }, { label: "Open Disk Cleanup" }],
+  },
+  {
+    path: "C:\\hiberfil.sys",
+    gb: 9,
+    tier: "critical",
+    verdict: "Windows component",
+    title: "Hibernation file (hiberfil.sys)",
+    owner: "Windows",
+    text: "Stores memory contents for hibernation and Fast Startup. Windows manages it; it cannot be deleted while hibernation is on. Turning hibernation off removes the file and also disables Fast Startup.",
+    offers: [{ label: "Shrink the file (keeps Fast Startup, no hibernate)", cmd: "powercfg /hibernate /type reduced", admin: true }, { label: "Turn off hibernation", cmd: "powercfg /hibernate off", admin: true }],
+  },
+  {
+    path: "C:\\Projects\\models",
+    gb: 26,
+    tier: "unknown",
+    verdict: "Unknown",
+    title: "No rule knows this folder",
+    owner: "Not identified",
+    text: "DiskSlice does not guess. There is no bulk delete for folders it can't identify; the default action is to open the folder in Explorer and look.",
+    offers: [{ label: "Open in Explorer" }],
+  },
+];
+
+// The hidden-space example: an invented drive whose parts add up.
+const hidden = [
+  { name: "Files and folders", gb: 388.2, c: "var(--c1)" },
+  { name: "Shadow copies", gb: 21.4, c: "var(--c5)" },
+  { name: "System files", gb: 25, c: "var(--c4)" },
+  { name: "NTFS metadata", gb: 4.3, c: "var(--c2)" },
+  { name: "Recycle bins", gb: 5.8, c: "var(--c3)" },
+  { name: "Reserved storage", gb: 7, c: "var(--slice)" },
+  { name: "Unexplained", gb: 0.6, c: "var(--risk-unknown)" },
+];
+const hiddenUsed = hidden.reduce((s, h) => s + h.gb, 0);
+
+const journal = [
+  ["14:02:11", "quarantine", "C:\\Users\\you\\AppData\\Local\\npm-cache", "4.6 GB"],
+  ["14:02:11", "quarantine", "C:\\Projects\\engine\\target", "14.0 GB"],
+  ["14:09:47", "restore", "C:\\Projects\\engine\\target", "14.0 GB"],
+  ["+7 days", "purge", "C:\\Users\\you\\AppData\\Local\\npm-cache", "4.6 GB"],
+];
+
+const views = [
+  {
+    icon: "code",
+    c: "var(--c1)",
+    title: "Developer",
+    points: ["Build folders per project: node_modules, target, bin and obj, .venv", "Package caches: npm, pnpm, Cargo, NuGet, pip, Gradle", "WSL and Docker .vhdx disks, with guided compaction", "Docker usage and local AI models"],
+  },
+  {
+    icon: "gamepad",
+    c: "var(--c5)",
+    title: "Gamer",
+    points: ["Graphics driver shader caches, with the stutter warning", "Steam games recognised offline", "Epic, GOG and Xbox folders", "Leftovers of uninstalled games, and mods"],
+  },
+  {
+    icon: "brush",
+    c: "var(--c3)",
+    title: "Creator and office",
+    points: ["Adobe, DaVinci Resolve and Lightroom caches", "Outlook offline mailboxes and archives", "Browser profiles split into cache and private data"],
+  },
+];
+---
+<Base description={description} jsonLd={[app, website]}>
+  <!-- ============ hero ============ -->
+  <section class="hero grid-bg">
+    <div class="wrap hero-grid">
+      <div class="copy">
+        <span class="eyebrow">Disk space analyzer · Windows 10 and 11 · v{LATEST_VERSION}</span>
+        <h1>Your disk, <span class="cut">sliced</span> open.</h1>
+        <p class="lead">
+          {APP_NAME} maps every folder on a drive, says what it is and what removing it costs, and keeps a way
+          back for everything it moves. Free, and it never needs the internet.
+        </p>
+        <div class="cta">
+          <DownloadButton large slice />
+          <a class="btn btn-line btn-lg" href="/features/">How it works</a>
+        </div>
+        <dl class="spec">
+          <div><dt>scan</dt><dd>NTFS master file table as admin</dd></div>
+          <div><dt>rules</dt><dd>{RULE_COUNT} folders it can explain</dd></div>
+          <div><dt>removal</dt><dd>quarantine, 7 days to restore</dd></div>
+          <div><dt>uploads</dt><dd>0 bytes, no account</dd></div>
+        </dl>
+      </div>
+      <div class="chart">
+        <Sunburst />
+        <p class="hint mono"><span aria-hidden="true">↖</span> Point at a slice. An invented drive, real rules.</p>
+      </div>
+    </div>
+
+    <div class="wrap drive">
+      <div class="drive-head mono">
+        <span><b>C:</b> Local Disk</span>
+        <span>{fmtGB(used)} used · {fmtGB(DEMO_CAPACITY_GB - used)} free of {DEMO_CAPACITY_GB} GB</span>
+      </div>
+      <div class="drive-bar" aria-hidden="true">
+        {top.map((t) => <i style={`flex:${t.gb};background:${t.c}`} title={`${t.name} ${fmtGB(t.gb)}`}></i>)}
+        <i class="free" style={`flex:${DEMO_CAPACITY_GB - used}`}></i>
+      </div>
+      <ul class="drive-legend">
+        {top.map((t) => <li style={`--c:${t.c}`}><span>{t.name}</span><b class="mono">{fmtGB(t.gb)}</b></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 01 the app ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow" style="--c:var(--c1)"><b>01</b> / The app</span>
+        <h2>Three charts and a table that move together.</h2>
+        <p>
+          Sunburst, treemap and flame graph next to the folder tree. Point at a slice and its row lights up; open a folder
+          and every view follows it down. Browse while the scan is still running.
+        </p>
+      </div>
+      <div class="appview">
+        <Shot name="overview" alt={`${APP_NAME} showing a drive as a sunburst chart next to its folder table`} sizes="(max-width: 960px) calc(100vw - 32px), 860px" />
+        <ol class="notes">
+          <li><b><Icon name="bolt" size={16} /></b><span><strong>Two ways to scan.</strong> As Administrator it reads the NTFS master file table directly; without admin rights it walks folders on all cores. The result says which ran.</span></li>
+          <li><b><Icon name="sunburst" size={16} /></b><span><strong>Seven views of one scan.</strong> The tree, plus largest files, categories, extensions, file age, owners and search.</span></li>
+          <li><b><Icon name="search" size={16} /></b><span><strong>An inspector for each folder.</strong> What it is, who owns it, how it grew, and what to do about it.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 can I delete this ============ -->
+  <section class="section verdicts-section">
+    <div class="wrap sheet">
+      <div class="idx">
+        <span class="eyebrow" style="--c:var(--risk-safe)"><b>02</b> / Verdicts</span>
+        <h2>“Can I delete this?” gets a straight answer.</h2>
+        <p>
+          {RULE_COUNT} rules built into the app know the folders of Windows, browsers, developer tools, games, creative and
+          office apps, cloud sync and installers. No lookups online.
+        </p>
+        <ul class="legend">
+          <li><span class="chip safe">Rebuildable cache</span>rebuilt when needed</li>
+          <li><span class="chip app">App data</span>think first</li>
+          <li><span class="chip critical">Windows component</span>use the Windows tool</li>
+          <li><span class="chip unknown">Unknown</span>look first</li>
+        </ul>
+      </div>
+
+      <div class="verdicts card">
+        <div class="v-list" role="tablist" aria-label="Example folders" aria-orientation="vertical">
+          <div class="v-cols mono" aria-hidden="true"><span>Path</span><span>Size</span><span>Verdict</span></div>
+          {rows.map((r, i) => (
+            <button class="v-row" type="button" role="tab" id={`vt-${i}`} aria-controls={`vp-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+              <span class="v-path mono">{r.path}</span>
+              <span class="v-size mono">{fmtGB(r.gb)}</span>
+              <span class={`chip ${r.tier}`}>{r.verdict}</span>
+            </button>
+          ))}
+        </div>
+        {rows.map((r, i) => (
+          <div class="v-panel" role="tabpanel" id={`vp-${i}`} aria-labelledby={`vt-${i}`} tabindex="0" hidden={i !== 0}>
+            <span class={`chip ${r.tier}`}>{r.verdict}</span>
+            <h3>{r.title}</h3>
+            <span class="owner mono">{r.owner}</span>
+            <p>{r.text}</p>
+            <h4 class="mono">What {APP_NAME} offers</h4>
+            <ul>
+              {r.offers.map((o) => (
+                <li>
+                  <span>{o.label}{o.admin && <em class="mono"> admin</em>}</span>
+                  {o.cmd && <code>{o.cmd}</code>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 hidden space ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow" style="--c:var(--c5)"><b>03</b> / Hidden space</span>
+        <h2>The parts that make the totals meet.</h2>
+        <p>
+          The folders on a drive rarely add up to the used space Windows reports. {APP_NAME} measures the rest: shadow
+          copies, NTFS metadata, system files, recycle bins and reserved storage. What it can't explain is shown as
+          unexplained, never estimated.
+        </p>
+      </div>
+      <div class="equation card">
+        <div class="eq-head mono"><span>An example drive</span><span>{fmtGB(hiddenUsed)} used, as Windows reports it</span></div>
+        <div class="eq-bar" aria-hidden="true">
+          {hidden.map((h) => <i style={`flex:${h.gb};background:${h.c}`}></i>)}
+        </div>
+        <ul class="eq-terms">
+          {hidden.map((h, i) => (
+            <li style={`--c:${h.c}`}>
+              <span class="op mono" aria-hidden="true">{i === 0 ? "" : "+"}</span>
+              <span class="t-name">{h.name}</span>
+              <b class="mono">{h.gb.toFixed(1)} GB</b>
+            </li>
+          ))}
+          <li class="sum">
+            <span class="op mono" aria-hidden="true">=</span>
+            <span class="t-name">Used space</span>
+            <b class="mono">{hiddenUsed.toFixed(1)} GB</b>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 a way back ============ -->
+  <section class="section">
+    <div class="wrap sheet">
+      <div class="idx">
+        <span class="eyebrow" style="--c:var(--slice)"><b>04</b> / A way back</span>
+        <h2>Nothing is deleted on the spot.</h2>
+        <p>Removal moves things aside first, on the same drive, so it takes no time. You decide when they are really gone.</p>
+      </div>
+      <div class="wayback">
+        <ol class="track">
+          <li><span class="t-day mono">now</span><h3>Preview</h3><p>The exact paths and the space they free, before anything moves.</p></li>
+          <li><span class="t-day mono">+0 s</span><h3>Quarantine</h3><p>Moved to a hidden folder on the same drive. Nothing is copied.</p></li>
+          <li class="keep"><span class="t-day mono">days 1–7</span><h3>Restore any time</h3><p>One click puts everything back where it was. Keep it 3 to 30 days.</p></li>
+          <li><span class="t-day mono">day 7</span><h3>Purged</h3><p>Only then is it deleted for good.</p></li>
+        </ol>
+        <div class="journal">
+          <div class="j-head mono"><span>journal.db</span><span>append-only: rows cannot be changed or deleted</span></div>
+          <table>
+            <thead class="sr-only">
+              <tr><th scope="col">Time</th><th scope="col">Action</th><th scope="col">Path</th><th scope="col">Size</th></tr>
+            </thead>
+            <tbody>
+              {journal.map(([t, a, p, s]) => (
+                <tr>
+                  <td class="mono">{t}</td>
+                  <td><span class={`act ${a}`}>{a}</span></td>
+                  <td class="mono p">{p}</td>
+                  <td class="mono s">{s}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 specialist views ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow" style="--c:var(--c3)"><b>05</b> / Special cleaners</span>
+        <h2>The storage general tools miss.</h2>
+        <p>Each view knows where these tools keep their data, and explains what clearing it means.</p>
+      </div>
+      <div class="views">
+        {views.map((v) => (
+          <article class="view card" style={`--c:${v.c}`}>
+            <header><span class="v-ic"><Icon name={v.icon} size={22} /></span><h3>{v.title}</h3></header>
+            <ul>{v.points.map((p) => <li>{p}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 long run ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow" style="--c:var(--c2)"><b>06</b> / Over time</span>
+        <h2>Watch a drive, not just one moment of it.</h2>
+      </div>
+      <div class="bento">
+        <article class="b card b-snap">
+          <h3><Icon name="timeline" size={18} />Snapshots, diff and forecast</h3>
+          <p>Keep small snapshots of a drive, see what changed between two of them, and when it may fill up. Scheduled snapshots can raise a Windows notification.</p>
+          <svg class="spark" viewBox="0 0 320 96" aria-hidden="true">
+            <line x1="0" y1="14" x2="320" y2="14" class="cap" />
+            <text x="0" y="10" class="cap-t">512 GB</text>
+            <polyline points="0,82 40,78 80,74 120,69 160,66 200,58 240,52" class="hist" />
+            <polyline points="240,52 280,36 314,16" class="fc" />
+            <circle cx="240" cy="52" r="4" class="now" />
+          </svg>
+        </article>
+        <article class="b card b-dupes">
+          <h3><Icon name="copy" size={18} />Duplicates, confirmed</h3>
+          <p>Size, then a quick hash of the start and end, then a full SHA-256. Extra copies can be quarantined or turned into NTFS hard links.</p>
+          <div class="steps mono" aria-hidden="true"><span>size</span><i>→</i><span>head + tail</span><i>→</i><span>SHA-256</span></div>
+        </article>
+        <article class="b card b-export">
+          <h3><Icon name="file-export" size={18} />Exports</h3>
+          <p>A self-contained interactive HTML report, or the data for your own tools. Snapshots travel as .dslice files.</p>
+          <div class="formats mono" aria-hidden="true"><span>CSV</span><span>JSON</span><span>HTML</span><span>XLSX</span><span>PDF</span><span>.dslice</span></div>
+        </article>
+        <article class="b card b-mon">
+          <h3><Icon name="pulse" size={18} />Live monitor</h3>
+          <p>See which programs write the most to a drive right now, and which folders grow.</p>
+        </article>
+        <article class="b card b-port">
+          <h3><Icon name="usb" size={18} />Portable</h3>
+          <p>An empty <code>portable.flag</code> next to the app keeps settings and snapshots beside it.</p>
+        </article>
+        <article class="b b-cli">
+          <h3><Icon name="terminal" size={18} />A full command line</h3>
+          <p>Everything the app does, scriptable. Every command can answer in JSON.</p>
+          <pre tabindex="0"><code><span class="pr">&gt;</span> diskslice-cli scan C:\ --top 20 --min-free 10%
+<span class="pr">&gt;</span> diskslice-cli export D:\ --format html --out report.html
+<span class="pr">&gt;</span> diskslice-cli remove C:\Temp\old --dry-run</code></pre>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 07 privacy ============ -->
+  <section class="section">
+    <div class="wrap sheet">
+      <div class="idx">
+        <span class="eyebrow" style="--c:var(--c4)"><b>07</b> / Privacy</span>
+        <h2>Everything it sends, in one table.</h2>
+        <p>No account, no analytics, no crash reports. <a href="/privacy/">Privacy details</a></p>
+      </div>
+      <div class="ledger">
+        <div class="l-head mono"><span>outbound traffic · {APP_NAME} {LATEST_VERSION}</span><span class="dot">offline</span></div>
+        <table>
+          <thead>
+            <tr><th>what</th><th>where</th><th>how often</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Version check<small>the app's version number only; turn it off in Settings</small></td><td class="mono">diskslice.com/latest.json</td><td class="mono">1× a day</td></tr>
+            <tr class="none"><td>Your scans, snapshots, log and settings</td><td class="mono">stay on your PC</td><td class="mono">never</td></tr>
+            <tr class="none"><td>Online-only cloud files<small>OneDrive, Dropbox and the like are never opened, so never downloaded</small></td><td class="mono">—</td><td class="mono">never</td></tr>
+            <tr class="none"><td>Analytics, crash reports, ads</td><td class="mono">—</td><td class="mono">none</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 08 questions ============ -->
+  <section class="section">
+    <div class="wrap sheet">
+      <div class="idx">
+        <span class="eyebrow" style="--c:var(--c6)"><b>08</b> / Questions</span>
+        <h2>Good to know.</h2>
+        <p><a href="/faq/">All questions</a></p>
+      </div>
+      <div>
+        {FAQ.slice(0, 6).map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // The verdict table: arrow keys, Home, End and clicks pick a folder, its rule shows on the right.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".v-row")];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const pick = (t: HTMLButtonElement, focus = false) => {
+    for (const o of tabs) {
+      const on = o === t;
+      o.setAttribute("aria-selected", String(on));
+      o.tabIndex = on ? 0 : -1;
+      document.getElementById(o.getAttribute("aria-controls")!)!.hidden = !on;
+    }
+    if (focus) t.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => {
+      pick(t);
+      // Stacked on narrow screens: bring the rule into view under the list.
+      if (matchMedia("(max-width: 1080px)").matches)
+        document.getElementById(t.getAttribute("aria-controls")!)!.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "nearest" });
+    });
+    t.addEventListener("keydown", (e) => {
+      const n = tabs.length;
+      const to = { ArrowDown: (i + 1) % n, ArrowRight: (i + 1) % n, ArrowUp: (i - 1 + n) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      pick(tabs[to], true);
+    });
+  });
+</script>
+
+<style>
+  /* ---------- hero ---------- */
+  .hero {
+    padding: clamp(48px, 7vw, 88px) 0 56px;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+  }
+  .copy {
+    display: grid;
+    gap: 26px;
+    justify-items: start;
+  }
+  h1 .cut {
+    position: relative;
+    white-space: nowrap;
+  }
+  /* "sliced": a wedge of the amber slice cut under the word */
+  h1 .cut::after {
+    content: "";
+    position: absolute;
+    left: 0.02em;
+    right: 0.02em;
+    bottom: 0.02em;
+    height: 0.16em;
+    background: var(--slice);
+    clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 100%);
+    z-index: -1;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .spec {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    max-width: 560px;
+    margin: 6px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .spec div {
+    display: grid;
+    gap: 2px;
+    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .spec dt {
+    font: 500 0.7rem/1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .spec dd {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 560;
+  }
+  .chart {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+  }
+  .hint {
+    font-size: 0.76rem;
+    color: var(--dim);
+  }
+  .drive {
+    margin-top: 48px;
+    display: grid;
+    gap: 12px;
+  }
+  .drive-head {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .drive-head b {
+    color: var(--text);
+  }
+  .drive-bar {
+    display: flex;
+    gap: 2px;
+    height: 22px;
+    padding: 3px;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    background: var(--surface);
+  }
+  .drive-bar i {
+    border-radius: 2px;
+  }
+  .drive-bar .free {
+    background: repeating-linear-gradient(135deg, var(--surface-2) 0 4px, transparent 4px 8px);
+  }
+  .drive-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.86rem;
+  }
+  .drive-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .drive-legend li::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--c);
+  }
+  .drive-legend b {
+    font-weight: 500;
+    color: var(--dim);
+    font-size: 0.8rem;
+  }
+
+  /* ---------- 01 app ---------- */
+  .appview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 40px;
+    align-items: start;
+  }
+  .notes {
+    display: grid;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .notes li {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 14px;
+    font-size: 0.97rem;
+    color: var(--muted);
+  }
+  .notes b {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+  .notes strong {
+    display: block;
+    color: var(--text);
+  }
+
+  /* ---------- 02 verdicts ---------- */
+  .legend {
+    display: grid;
+    gap: 10px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.86rem;
+    color: var(--dim);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .verdicts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .v-list {
+    display: grid;
+    align-content: start;
+    border-right: 1px solid var(--line);
+  }
+  .v-cols,
+  .v-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px 150px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 18px;
+  }
+  .v-cols {
+    height: 40px;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .v-cols span:nth-child(2) {
+    text-align: right;
+  }
+  .v-row {
+    position: relative;
+    min-height: 50px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+  }
+  .v-row:last-child {
+    border-bottom: 0;
+  }
+  .v-row:hover {
+    background: var(--surface-2);
+  }
+  .v-row[aria-selected="true"] {
+    background: var(--accent-soft);
+  }
+  /* inside the card, which clips: the focus ring goes inside the row */
+  .v-row:focus-visible,
+  .v-panel:focus-visible {
+    outline-offset: -3px;
+  }
+  .v-row[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--accent);
+  }
+  .v-path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: rtl;
+    text-align: left;
+    font-size: 0.8rem;
+  }
+  .v-size {
+    text-align: right;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .v-row .chip {
+    justify-self: start;
+  }
+  .v-panel {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 10px;
+    padding: 28px 28px 32px;
+  }
+  .v-panel h3 {
+    font-size: 1.3rem;
+    margin-top: 6px;
+  }
+  .owner {
+    font-size: 0.78rem;
+    color: var(--dim);
+  }
+  .v-panel p {
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .v-panel h4 {
+    margin: 12px 0 0;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .v-panel ul {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v-panel li {
+    display: grid;
+    gap: 6px;
+    font-size: 0.93rem;
+    font-weight: 560;
+  }
+  .v-panel em {
+    font-style: normal;
+    font-size: 0.7rem;
+    color: color-mix(in srgb, var(--risk-app) var(--chip-ink), var(--text));
+  }
+  .v-panel code {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--panel-text);
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 03 hidden ---------- */
+  .equation {
+    padding: 28px;
+    display: grid;
+    gap: 22px;
+  }
+  .eq-head {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: 0.78rem;
+    color: var(--dim);
+  }
+  .eq-bar {
+    display: flex;
+    gap: 2px;
+    height: 44px;
+  }
+  .eq-bar i {
+    min-width: 4px;
+    border-radius: 3px;
+  }
+  .eq-terms {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .eq-terms li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 6px;
+    padding: 14px 12px 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .eq-terms .op {
+    grid-row: 1 / 3;
+    color: var(--dim);
+    font-size: 1rem;
+  }
+  .t-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .t-name::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--c, var(--text));
+  }
+  .eq-terms b {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .eq-terms .sum .t-name,
+  .eq-terms .sum b {
+    color: var(--text);
+  }
+
+  /* ---------- 04 way back ---------- */
+  .wayback {
+    display: grid;
+    gap: 28px;
+  }
+  .track {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr 1fr;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .track li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 26px 18px 0 0;
+    border-top: 2px solid var(--line-strong);
+  }
+  .track li::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--text);
+  }
+  .track li.keep {
+    border-top-color: var(--slice);
+    border-top-width: 6px;
+  }
+  .track li.keep::before {
+    top: -9px;
+    border-color: var(--slice);
+  }
+  .track li:last-child::before {
+    background: var(--text);
+  }
+  .t-day {
+    font-size: 0.74rem;
+    color: var(--dim);
+  }
+  .track p {
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+  .journal {
+    border-radius: var(--r-lg);
+    background: var(--panel);
+    color: var(--panel-text);
+    overflow: hidden;
+  }
+  .j-head,
+  .l-head {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--panel-line);
+    font-size: 0.74rem;
+    color: var(--panel-muted);
+  }
+  .journal table,
+  .ledger table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .journal td {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--panel-line);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .journal tr:last-child td {
+    border-bottom: 0;
+  }
+  .journal .p {
+    width: 100%;
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--panel-muted);
+  }
+  .journal .s {
+    text-align: right;
+  }
+  .act {
+    padding: 2px 8px;
+    border-radius: 3px;
+    font: 600 0.72rem/1.4 var(--mono);
+  }
+  .act.quarantine {
+    background: rgba(245, 165, 36, 0.16);
+    color: #ffc163;
+  }
+  .act.restore {
+    background: rgba(92, 194, 138, 0.16);
+    color: #7fdcaa;
+  }
+  .act.purge {
+    background: rgba(238, 110, 102, 0.16);
+    color: #ff9890;
+  }
+
+  /* ---------- 05 views ---------- */
+  .views {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .view {
+    position: relative;
+    padding: 26px 24px 24px;
+    overflow: hidden;
+  }
+  .view::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--c);
+  }
+  .view header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .v-ic {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r);
+    color: var(--c);
+    background: color-mix(in srgb, var(--c) 13%, transparent);
+  }
+  .view ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .view li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .view li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 8px;
+    height: 2px;
+    background: var(--c);
+  }
+
+  /* ---------- 06 bento ---------- */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 16px;
+  }
+  .b {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 24px;
+  }
+  .b h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .b h3 :global(svg) {
+    color: var(--dim);
+  }
+  .b p {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .b-snap {
+    grid-column: span 3;
+    grid-row: span 2;
+  }
+  .b-dupes,
+  .b-export {
+    grid-column: span 3;
+  }
+  .b-mon {
+    grid-column: 5 / span 2;
+    grid-row: 3;
+  }
+  .b-port {
+    grid-column: 5 / span 2;
+    grid-row: 4;
+  }
+  .b-cli {
+    grid-column: 1 / span 4;
+    grid-row: 3 / span 2;
+    border-radius: var(--r-lg);
+    background: var(--panel);
+    color: var(--panel-text);
+  }
+  .b-cli h3 {
+    color: var(--panel-text);
+  }
+  .b-cli p {
+    color: var(--panel-muted);
+  }
+  .b-cli pre {
+    padding: 14px 0 0;
+    background: none;
+    border-radius: 0;
+    border-top: 1px solid var(--panel-line);
+    font-size: 0.82rem;
+  }
+  .pr {
+    color: var(--slice);
+  }
+  .spark {
+    margin-top: auto;
+    padding-top: 18px;
+  }
+  .spark .cap {
+    stroke: var(--risk-critical);
+    stroke-dasharray: 4 4;
+  }
+  .spark .cap-t {
+    font: 500 9px var(--mono);
+    fill: var(--risk-critical);
+  }
+  .spark .hist {
+    fill: none;
+    stroke: var(--c1);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .spark .fc {
+    fill: none;
+    stroke: var(--c1);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  .spark .now {
+    fill: var(--surface);
+    stroke: var(--c1);
+    stroke-width: 2;
+  }
+  .steps,
+  .formats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 0.76rem;
+  }
+  .steps span,
+  .formats span {
+    padding: 4px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+  }
+  .steps i {
+    font-style: normal;
+    color: var(--dim);
+  }
+  .b code {
+    font-size: 0.82em;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--surface-2);
+  }
+  .b-cli code {
+    background: none;
+    padding: 0;
+  }
+
+  /* ---------- 07 privacy ---------- */
+  .ledger {
+    border-radius: var(--r-lg);
+    background: var(--panel);
+    color: var(--panel-text);
+    overflow: hidden;
+  }
+  .dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #7fdcaa;
+  }
+  .dot::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .ledger th {
+    white-space: nowrap;
+    padding: 12px 18px;
+    text-align: left;
+    font: 500 0.7rem/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--panel-dim);
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .ledger td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--panel-line);
+    vertical-align: top;
+    font-size: 0.95rem;
+  }
+  .ledger td.mono {
+    font-size: 0.8rem;
+    white-space: nowrap;
+    color: var(--slice);
+  }
+  .ledger tr.none td.mono {
+    color: var(--panel-muted);
+  }
+  .ledger tr:last-child td {
+    border-bottom: 0;
+  }
+  .ledger small {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.82rem;
+    color: var(--panel-muted);
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1080px) {
+    .verdicts {
+      grid-template-columns: 1fr;
+    }
+    .v-list {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .eq-terms {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 960px) {
+    .hero-grid,
+    .appview {
+      grid-template-columns: 1fr;
+    }
+    .chart {
+      max-width: 520px;
+      width: 100%;
+      margin-inline: auto;
+    }
+    .views {
+      grid-template-columns: 1fr;
+    }
+    .bento {
+      grid-template-columns: 1fr 1fr;
+    }
+    .b-snap,
+    .b-dupes,
+    .b-export,
+    .b-cli {
+      grid-column: span 2;
+      grid-row: auto;
+    }
+    .b-mon,
+    .b-port {
+      grid-column: span 1;
+      grid-row: auto;
+    }
+  }
+  @media (max-width: 640px) {
+    .spec dd {
+      font-size: 0.88rem;
+    }
+    .v-cols {
+      display: none;
+    }
+    .v-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: 10px 14px;
+      gap: 6px 10px;
+    }
+    .v-row .chip {
+      grid-column: 1 / -1;
+    }
+    .track {
+      grid-template-columns: 1fr;
+      gap: 0;
+      border-left: 2px solid var(--line-strong);
+      margin-left: 6px;
+    }
+    .track li {
+      border-top: 0;
+      padding: 0 0 24px 22px;
+    }
+    .track li::before {
+      top: 2px;
+      left: -8px;
+    }
+    .track li.keep {
+      border-left: 6px solid var(--slice);
+      margin-left: -4px;
+      border-top: 0;
+    }
+    .track li.keep::before {
+      top: 2px;
+      left: -10px;
+    }
+    .eq-terms {
+      grid-template-columns: 1fr;
+    }
+    .bento {
+      grid-template-columns: 1fr;
+    }
+    .b-snap,
+    .b-dupes,
+    .b-export,
+    .b-cli,
+    .b-mon,
+    .b-port {
+      grid-column: auto;
+    }
+    .journal td:first-child {
+      display: none;
+    }
+    .journal .p {
+      direction: rtl;
+      text-align: left;
+    }
+    .ledger th:nth-child(2),
+    .ledger td:nth-child(2) {
+      display: none;
+    }
+  }
+</style>

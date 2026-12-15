@@ -1,0 +1,259 @@
+---
+// The invented demo drive as a sunburst, like the app draws one: rings for
+// folder depth, one colour per top-level folder. Hover or focus a slice and
+// the centre reads out its path, size and, when the knowledge base knows the
+// folder, its verdict. Drawn at build time; the small script only updates
+// the readout. By keyboard the chart is one Tab stop: the arrow keys (and
+// Home, End) move between the slices worth reading, each of which has its
+// readout as its accessible name.
+import { DEMO_DRIVE, TIER_LABEL, fmtGB, type DemoNode } from "../data/demo";
+
+const SIZE = 560;
+const C = SIZE / 2;
+const RINGS: [number, number][] = [
+  [96, 152],
+  [156, 206],
+  [210, 252],
+];
+const COLORS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--slice)", "var(--c6)"];
+const totalGB = DEMO_DRIVE.gb!;
+
+interface Arc {
+  d: string;
+  fill: string;
+  path: string;
+  gb: number;
+  tier?: string;
+  rule?: string;
+  depth: number;
+  top: number;
+}
+const arcs: Arc[] = [];
+const pt = (r: number, a: number) => `${(C + r * Math.sin(a)).toFixed(2)} ${(C - r * Math.cos(a)).toFixed(2)}`;
+function arcPath(a0: number, a1: number, r0: number, r1: number) {
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${pt(r1, a0)}A${r1} ${r1} 0 ${large} 1 ${pt(r1, a1)}L${pt(r0, a1)}A${r0} ${r0} 0 ${large} 0 ${pt(r0, a0)}Z`;
+}
+function walk(n: DemoNode, a0: number, a1: number, depth: number, top: number, path: string) {
+  // Slices thinner than about 3 px would only draw a stray line.
+  if (depth > 0 && (a1 - a0) * RINGS[depth - 1][1] < 3) return;
+  if (depth > 0) {
+    const pad = Math.min(0.006, (a1 - a0) / 4);
+    const [r0, r1] = RINGS[depth - 1];
+    const color = COLORS[top % COLORS.length];
+    arcs.push({
+      d: arcPath(a0 + pad, a1 - pad, r0, r1),
+      fill: `color-mix(in oklab, ${color} var(--m${depth}), var(--surface))`,
+      path,
+      gb: n.gb!,
+      tier: n.tier,
+      rule: n.rule,
+      depth,
+      top,
+    });
+  }
+  if (!n.children || depth >= RINGS.length) return;
+  let a = a0;
+  n.children.forEach((c, i) => {
+    const span = ((a1 - a0) * c.gb!) / n.gb!;
+    walk(c, a, a + span, depth + 1, depth === 0 ? i : top, depth === 0 ? `C:\\${c.name}` : `${path}\\${c.name}`);
+    a += span;
+  });
+}
+walk(DEMO_DRIVE, 0, Math.PI * 2, 0, 0, "C:");
+const summary = DEMO_DRIVE.children!.map((c) => `${c.name} ${fmtGB(c.gb!)}`).join(", ");
+// The slices you can move to: the top-level folders and every folder with a verdict.
+const stops = arcs.filter((a) => a.depth === 1 || a.tier);
+const label = (a: Arc) =>
+  [a.path, fmtGB(a.gb), a.tier && TIER_LABEL[a.tier as keyof typeof TIER_LABEL], a.rule].filter(Boolean).join(", ");
+---
+<figure class="sunburst" data-total={fmtGB(totalGB)}>
+  <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="group" aria-label={`Example drive C: with ${fmtGB(totalGB)} used: ${summary}. Arrow keys move between folders.`}>
+    <circle cx={C} cy={C} r={RINGS[2][1] + 14} class="guide" aria-hidden="true" />
+    <circle cx={C} cy={C} r={RINGS[2][1] + 26} class="guide" aria-hidden="true" />
+    <circle cx={C} cy={C} r={92} class="hub" aria-hidden="true" />
+    {arcs.map((a) => {
+      const stop = stops.indexOf(a);
+      return (
+        <path
+          d={a.d}
+          style={`fill:${a.fill}`}
+          data-path={a.path}
+          data-size={fmtGB(a.gb)}
+          data-tier={a.tier}
+          data-tier-label={a.tier ? TIER_LABEL[a.tier as keyof typeof TIER_LABEL] : undefined}
+          data-rule={a.rule}
+          data-top={a.top}
+          role={stop >= 0 ? "img" : undefined}
+          aria-label={stop >= 0 ? label(a) : undefined}
+          aria-hidden={stop >= 0 ? undefined : "true"}
+          data-stop={stop >= 0 ? "" : undefined}
+          tabindex={stop === 0 ? 0 : stop > 0 ? -1 : undefined}
+        />
+      );
+    })}
+  </svg>
+  <!-- What the pointer is on; the focused slice's name says the same to screen readers. -->
+  <div class="readout" aria-hidden="true">
+    <span class="r-path mono">C:\</span>
+    <b class="r-size">{fmtGB(totalGB)}</b>
+    <span class="r-rule">used of 512 GB</span>
+    <span class="r-tier chip" hidden></span>
+  </div>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>(".sunburst")) {
+    const $ = (s: string) => fig.querySelector<HTMLElement>(s)!;
+    const path = $(".r-path"), size = $(".r-size"), rule = $(".r-rule"), tier = $(".r-tier");
+    const reset = () => {
+      path.textContent = "C:\\";
+      size.textContent = fig.dataset.total!;
+      rule.textContent = "used of 512 GB";
+      tier.hidden = true;
+      fig.removeAttribute("data-hover");
+    };
+    const show = (p: SVGPathElement) => {
+      const d = p.dataset;
+      path.textContent = d.path!;
+      size.textContent = d.size!;
+      rule.textContent = d.rule ?? (d.tier === "unknown" ? "No rule knows this folder" : "");
+      tier.hidden = !d.tier;
+      if (d.tier) {
+        tier.className = `r-tier chip ${d.tier}`;
+        tier.textContent = d.tierLabel!;
+      }
+      fig.dataset.hover = d.top;
+    };
+    // The listeners sit on the figure, not on the slices: Chrome makes any SVG
+    // element with a focus or key listener a Tab stop of its own.
+    const slice = (t: EventTarget | null) => (t instanceof SVGPathElement ? t : null);
+    fig.addEventListener("pointerover", (e) => {
+      const p = slice(e.target);
+      if (p) show(p);
+    });
+    fig.addEventListener("pointerleave", reset);
+    fig.addEventListener("focusin", (e) => {
+      const p = slice(e.target);
+      if (p) show(p);
+    });
+    fig.addEventListener("focusout", (e) => {
+      if (!fig.contains(e.relatedTarget as Node)) reset();
+    });
+    // One Tab stop for the chart; the arrow keys walk the slices (roving tabindex).
+    const stops = [...fig.querySelectorAll<SVGPathElement>("path[data-stop]")];
+    fig.addEventListener("keydown", (e) => {
+      const i = stops.indexOf(e.target as SVGPathElement);
+      if (i < 0) return;
+      const n = stops.length;
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = stops[(to + n) % n];
+      stops[i].tabIndex = -1;
+      next.tabIndex = 0;
+      next.focus();
+    });
+  }
+</script>
+
+<style>
+  .sunburst {
+    --m1: 100%;
+    --m2: 70%;
+    --m3: 48%;
+    position: relative;
+    margin: 0;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 1;
+  }
+  :global(:root[data-theme="dark"]) .sunburst {
+    --m1: 92%;
+    --m2: 72%;
+    --m3: 56%;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .sunburst {
+      --m1: 92%;
+      --m2: 72%;
+      --m3: 56%;
+    }
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .guide {
+    fill: none;
+    stroke: var(--line);
+    stroke-dasharray: 2 6;
+  }
+  .hub {
+    fill: var(--surface);
+    stroke: var(--line);
+  }
+  path {
+    stroke: var(--bg);
+    stroke-width: 1;
+    cursor: pointer;
+    transition:
+      opacity 0.18s,
+      transform 0.18s;
+    transform-origin: 280px 280px;
+    outline: none;
+  }
+  path:hover,
+  path:focus-visible {
+    transform: scale(1.025);
+    filter: brightness(1.06);
+  }
+  /* the keyboard's slice gets an outline of its own, not only the lift */
+  path:focus-visible {
+    stroke: var(--text);
+    stroke-width: 2.5;
+  }
+  /* while one slice is pointed at, the other top-level folders step back */
+  .sunburst[data-hover="0"] path:not([data-top="0"]),
+  .sunburst[data-hover="1"] path:not([data-top="1"]),
+  .sunburst[data-hover="2"] path:not([data-top="2"]),
+  .sunburst[data-hover="3"] path:not([data-top="3"]),
+  .sunburst[data-hover="4"] path:not([data-top="4"]),
+  .sunburst[data-hover="5"] path:not([data-top="5"]),
+  .sunburst[data-hover="6"] path:not([data-top="6"]) {
+    opacity: 0.28;
+  }
+  .readout {
+    position: absolute;
+    inset: 33% 33%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .r-path {
+    max-width: 100%;
+    font-size: 0.72rem;
+    color: var(--dim);
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+  .r-size {
+    font: 780 clamp(1.5rem, 3.4vw, 2.1rem)/1.05 var(--display);
+    font-stretch: 115%;
+    letter-spacing: -0.02em;
+  }
+  .r-rule {
+    font-size: 0.78rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  .r-tier {
+    margin-top: 4px;
+    font-size: 0.66rem;
+  }
+</style>

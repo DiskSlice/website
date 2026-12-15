@@ -1,0 +1,219 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import Shot from "../components/Shot.astro";
+import { RELEASES } from "../data/changelog";
+import { DOWNLOAD_READY, APP_NAME, INSTALLER_NAME, INSTALLER_SHA256, INSTALLER_SIZE, LATEST_VERSION, LATEST_DATE, WINGET_ID, WINGET_READY } from "../site";
+
+const r = RELEASES[0];
+const hashCmd = `Get-FileHash .\\${INSTALLER_NAME} -Algorithm SHA256`;
+---
+<Base title="Download" description={`Download ${APP_NAME} for Windows 10 and 11. Free, no account, works offline.`}>
+  <PageHead title={`Download ${APP_NAME}.`} crumb="download" lead="Free, no account, no ads. It installs for your user only, without admin rights.">
+    <div class="actions">
+      <DownloadButton large slice />
+      {!DOWNLOAD_READY && <span class="soon-note mono">v{LATEST_VERSION} is almost ready: the download appears here on release day.</span>}
+    </div>
+    <p class="terms-note">Installing means you accept the <a href="/terms/">terms of use</a>: {APP_NAME} only removes what you choose, and keeping backups is up to you.</p>
+  </PageHead>
+
+  <div class="wrap dl">
+    <div class="main">
+      <section class="file card">
+        <header>
+          <img src="/icon.svg" alt="" width="44" height="44" />
+          <div>
+            <b class="mono">{INSTALLER_NAME}</b>
+            <span>Windows installer · x64 · per user</span>
+          </div>
+          <span class:list={["state mono", { ready: DOWNLOAD_READY }]}>{DOWNLOAD_READY ? "available" : "coming soon"}</span>
+        </header>
+        <dl class="facts">
+          <div><dt>version</dt><dd class="mono">{LATEST_VERSION} · {LATEST_DATE}</dd></div>
+          <div><dt>size</dt><dd>{INSTALLER_SIZE || "published with the release"}</dd></div>
+          <div><dt>signed by</dt><dd>Software Hive S.R.L.</dd></div>
+          <div><dt>sha-256</dt><dd class="mono sha">{INSTALLER_SHA256 || "published with the release"}</dd></div>
+        </dl>
+      </section>
+
+      <section class="step">
+        <span class="eyebrow" style="--c:var(--risk-safe)"><b>01</b> / Check the file</span>
+        <p class="muted">In PowerShell, in the folder where you saved the installer. The Hash it prints must match the SHA-256 above.</p>
+        <pre tabindex="0"><code><span class="pr">&gt;</span> {hashCmd}</code></pre>
+        <p class="muted">You can also right-click the file, open Properties, then Digital Signatures, and see Software Hive S.R.L.</p>
+      </section>
+
+      {WINGET_READY && (
+        <section class="step">
+          <span class="eyebrow" style="--c:var(--c5)"><b>02</b> / Or with winget</span>
+          <pre tabindex="0"><code><span class="pr">&gt;</span> winget install {WINGET_ID}</code></pre>
+        </section>
+      )}
+
+      <section class="step">
+        <span class="eyebrow" style="--c:var(--slice)"><b>{WINGET_READY ? "03" : "02"}</b> / What's in {r.version}</span>
+        <p class="muted">{r.summary.en}</p>
+        <ul class="changes">{r.items.en.map((i) => <li>{i}</li>)}</ul>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section>
+        <h2>Requirements</h2>
+        <dl class="facts">
+          <div><dt>windows</dt><dd>Windows 10 version 2004 or later, or Windows 11.</dd></div>
+          <div><dt>processor</dt><dd>64-bit (x64).</dd></div>
+          <div><dt>webview2</dt><dd>Included in Windows 11. On Windows 10, if it is missing, the installer gets it from Microsoft.</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>Good to know</h2>
+        <dl class="facts">
+          <div><dt>installs to</dt><dd><code class="code-inline">%LOCALAPPDATA%</code>, for your user. No admin rights needed.</dd></div>
+          <div><dt>your data</dt><dd>Settings, snapshots and the log in <code class="code-inline">%LOCALAPPDATA%\DiskSlice</code>.</dd></div>
+          <div><dt>administrator</dt><dd>Not needed to run it. Restart as Administrator makes scans faster and turns on a few more measurements.</dd></div>
+          <div><dt>portable</dt><dd>A portable zip runs from any folder and keeps its data in a <code class="code-inline">DiskSliceData</code> folder beside it.</dd></div>
+          <div><dt>command line</dt><dd><code class="code-inline">diskslice-cli.exe</code> is installed next to the app.</dd></div>
+          <div><dt>updates</dt><dd>The app never updates itself. Once a day it checks for a new version and shows a note; only the version number is sent, and the check can be turned off in Settings.</dd></div>
+          <div><dt>uninstall</dt><dd>Windows Settings, Apps, {APP_NAME}, Uninstall.</dd></div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+
+  <div class="wrap shot">
+    <Shot name="treemap" alt={`${APP_NAME} showing a folder as a treemap next to its folder table`} sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1248px) calc(100vw - 48px), 1200px" />
+  </div>
+</Base>
+
+<style>
+  .terms-note {
+    margin-top: 18px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .soon-note {
+    align-self: center;
+    font-size: 0.8rem;
+    color: color-mix(in srgb, var(--soon) var(--chip-ink), var(--text));
+  }
+  .dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .main {
+    display: grid;
+    gap: 40px;
+  }
+  .file {
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .file header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .file header div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .file header b {
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+  }
+  .file header span {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .state {
+    margin-left: auto;
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 0.72rem !important;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--soon) var(--chip-ink), var(--text)) !important;
+    background: color-mix(in srgb, var(--soon) 14%, transparent);
+  }
+  .state.ready {
+    color: color-mix(in srgb, var(--ok) var(--chip-ink), var(--text)) !important;
+    background: color-mix(in srgb, var(--ok) 14%, transparent);
+  }
+  .file .facts {
+    border-top: 0;
+    padding: 0 22px;
+  }
+  .file .facts div {
+    grid-template-columns: 110px 1fr;
+  }
+  .file .facts div:last-child {
+    border-bottom: 0;
+  }
+  .sha {
+    font-size: 0.8rem;
+  }
+  .step {
+    display: grid;
+    gap: 14px;
+  }
+  .pr {
+    color: var(--slice);
+  }
+  .changes {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .changes li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--muted);
+  }
+  .changes li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 8px;
+    height: 2px;
+    background: var(--slice);
+  }
+  .side {
+    display: grid;
+    gap: 40px;
+  }
+  .side h2 {
+    margin-bottom: 14px;
+    font-size: 1.3rem;
+  }
+  .side .facts div {
+    grid-template-columns: 130px 1fr;
+  }
+  .side dd {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .shot {
+    padding-bottom: 104px;
+  }
+  @media (max-width: 900px) {
+    .dl {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .file .facts div,
+    .side .facts div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

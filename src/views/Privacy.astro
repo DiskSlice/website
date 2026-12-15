@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { APP_NAME, COMPANY, SITE } from "../site";
+---
+<Base title="Privacy" description="What the app and the site keep about you: nothing, in practice.">
+  <PageHead
+    title="Privacy."
+    crumb="privacy"
+    lead="In short: your scans never leave your computer, the app has no account and doesn't track you, and this site uses no cookies."
+  />
+  <div class="wrap"><article class="prose">
+    <h2>The app</h2>
+    <ul>
+      <li>Every scan happens on your computer. No file, file name or folder list is sent anywhere.</li>
+      <li>The app's only network request of its own: once a day, {APP_NAME} reads <code>{SITE}/latest.json</code> to learn whether a new version is out. The request carries only the app's version number, in the User-Agent. You can turn it off in Settings.</li>
+      <li>Scans, snapshots, the removal log and settings stay on your computer, in <code>%LOCALAPPDATA%\DiskSlice</code> (or in <code>DiskSliceData</code> next to the program in portable mode).</li>
+      <li>Files that are only in the cloud, such as online-only OneDrive files, are never opened for reading, so scanning does not download them.</li>
+      <li>When you scan a network share, {APP_NAME} reads that share, as Explorer would. On Windows 10 PCs without WebView2, the installer downloads it from Microsoft.</li>
+    </ul>
+    <h2>This site</h2>
+    <ul>
+      <li>No cookies, no traffic statistics, nothing loaded from other sites. The fonts are hosted here.</li>
+      <li>The server keeps no access logs with IP addresses.</li>
+    </ul>
+    <h2>Who is responsible</h2>
+    <p>
+      {COMPANY.name}, {COMPANY.address}. For any question about personal data, write to
+      <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. You have the rights the GDPR gives you (access, erasure, a complaint
+      to the data protection authority), although in practice we hold no data about you.
+    </p>
+  </article></div>
+</Base>

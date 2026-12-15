@@ -1,0 +1,63 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { FAQ_GROUPS } from "../data/faq";
+import { COMPANY } from "../site";
+
+const COLORS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)"];
+// The same questions and answers as the page shows, for search engines.
+const faqPage = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ_GROUPS.flatMap((g) => g.items).map(([q, a]) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
+---
+<Base title="FAQ" description="Short answers to the usual questions about DiskSlice, the free, offline disk space analyzer for Windows." jsonLd={[faqPage]}>
+  <PageHead title="Questions and answers." crumb="faq" lead="Short answers to the usual questions." />
+
+  <div class="wrap faq">
+    {FAQ_GROUPS.map((g, i) => (
+      <section class="group sheet">
+        <div class="idx"><span class="eyebrow" style={`--c:${COLORS[i % COLORS.length]}`}><b>{String(i + 1).padStart(2, "0")}</b> / {g.title}</span></div>
+        <div>{g.items.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </section>
+    ))}
+
+    <section class="ask">
+      <div>
+        <h2>Something else?</h2>
+        <p class="muted">Write to us and a person will answer, usually within a couple of days.</p>
+      </div>
+      <a class="btn btn-primary btn-lg" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .faq {
+    display: grid;
+    gap: 64px;
+  }
+  .group .idx {
+    padding-top: 20px;
+  }
+  .ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 32px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .ask h2 {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+  }
+</style>

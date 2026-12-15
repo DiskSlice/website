@@ -1,0 +1,671 @@
+/* The fonts' @font-face rules are in src/components/Fonts.astro, with the preloads. */
+
+/*
+ * DiskSlice's own look: an instrument for reading a drive. Cool grey pages
+ * on a faint measuring grid, hairline borders and square corners, numbers in
+ * mono, and the app's chart colours used the way the app uses them: as the
+ * slices of a disk. Headings are Archivo set wide; text is Hanken Grotesk;
+ * sizes, paths and labels are JetBrains Mono. The one warm colour is the
+ * amber slice of the logo.
+ */
+:root {
+  --bg: #f2f3f5;
+  --surface: #ffffff;
+  --surface-2: #e8eaee;
+  --line: #d9dde4;
+  --line-strong: #bfc5cf;
+  --text: #0d1015;
+  --muted: #4a515e;
+  /* the faintest text colour: still 4.5:1 on every surface it is used on */
+  --dim: #5f6674;
+  --accent: #2b5cf0;
+  --accent-hover: #1e47c4;
+  --accent-soft: #e3e9fd;
+  --accent-ink: #ffffff;
+  --slice: #f5a524;
+  --slice-ink: #1b1200;
+  --grid: rgba(13, 16, 21, 0.045);
+  --ok: #23855a;
+  --soon: #a4650c;
+  /* the app's chart colours, in the order the app uses them */
+  --c1: #5b8def;
+  --c2: #3fb8a3;
+  --c3: #d9a05b;
+  --c4: #e0667a;
+  --c5: #9b7be0;
+  --c6: #7cc061;
+  /* the app's verdicts */
+  --risk-safe: #23855a;
+  --risk-app: #b7791f;
+  --risk-critical: #c2413b;
+  --risk-unknown: #6b7280;
+  /* the dark panels (terminal, footer): the same in both themes */
+  --panel: #0c0f14;
+  --panel-2: #161b24;
+  --panel-line: rgba(255, 255, 255, 0.09);
+  --panel-text: #e8ebf1;
+  --panel-muted: #98a1b2;
+  --panel-dim: #808a9b;
+  /*
+   * Text drawn in a chart or verdict colour is mixed with the text colour so
+   * that it reads (4.5:1) on the pale tints behind it; in dark mode they
+   * are light already, and only the chips need a touch of it.
+   */
+  --chip-ink: 65%;
+  --label-ink: 55%;
+  --shadow: 0 1px 0 rgba(13, 16, 21, 0.04), 0 18px 40px -24px rgba(13, 16, 21, 0.35);
+  --display: "Archivo Variable", "Archivo Fallback", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --sans: "Hanken Grotesk Variable", "Hanken Grotesk Fallback", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono Fallback", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --r: 6px;
+  --r-lg: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1016;
+    --surface: #141922;
+    --surface-2: #1a202b;
+    --line: #252c39;
+    --line-strong: #353e4f;
+    --text: #e9ecf2;
+    --muted: #a3abba;
+    --dim: #8891a2;
+    --accent: #7096ff;
+    --accent-hover: #98b3ff;
+    --accent-soft: #1a2442;
+    --accent-ink: #0a0f1e;
+    --grid: rgba(255, 255, 255, 0.035);
+    --ok: #5cc28a;
+    --soon: #f0b252;
+    --risk-safe: #5cc28a;
+    --risk-app: #e2a84a;
+    --risk-critical: #ee6e66;
+    --risk-unknown: #9ca3af;
+    --panel: #07090d;
+    --panel-2: #10141b;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 20px 44px -24px rgba(0, 0, 0, 0.8);
+    --chip-ink: 85%;
+    --label-ink: 100%;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1016;
+  --surface: #141922;
+  --surface-2: #1a202b;
+  --line: #252c39;
+  --line-strong: #353e4f;
+  --text: #e9ecf2;
+  --muted: #a3abba;
+  --dim: #8891a2;
+  --accent: #7096ff;
+  --accent-hover: #98b3ff;
+  --accent-soft: #1a2442;
+  --accent-ink: #0a0f1e;
+  --grid: rgba(255, 255, 255, 0.035);
+  --ok: #5cc28a;
+  --soon: #f0b252;
+  --risk-safe: #5cc28a;
+  --risk-app: #e2a84a;
+  --risk-critical: #ee6e66;
+  --risk-unknown: #9ca3af;
+  --panel: #07090d;
+  --panel-2: #10141b;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 20px 44px -24px rgba(0, 0, 0, 0.8);
+  --chip-ink: 85%;
+  --label-ink: 100%;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 84px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1.0625rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+[hidden] {
+  display: none !important;
+}
+img,
+svg,
+picture {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--accent-hover);
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-stretch: 118%;
+  color: var(--text);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.3rem, 5.4vw, 4.1rem);
+  font-weight: 780;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.45rem);
+  font-weight: 740;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-size: 1.06rem;
+  font-weight: 680;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+p {
+  margin: 0;
+}
+code,
+pre,
+.mono {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+.wrap {
+  width: min(1200px, 100% - 48px);
+  margin-inline: auto;
+}
+.lead {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 60ch;
+}
+.muted {
+  color: var(--muted);
+}
+.dim {
+  color: var(--dim);
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: var(--r);
+}
+.skip:focus {
+  top: 12px;
+}
+/* The skip link's target takes focus, without a ring around the whole page. */
+main:focus {
+  outline: none;
+}
+/* Read by screen readers, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+::selection {
+  background: var(--slice);
+  color: var(--slice-ink);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  font: 650 0.98rem/1 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn svg {
+  flex: none;
+}
+/* the main action: graphite in light, light in dark */
+.btn-primary {
+  background: var(--text);
+  color: var(--bg);
+}
+.btn-primary:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+/* the amber slice, for the download where it matters most */
+.btn-slice {
+  background: var(--slice);
+  color: var(--slice-ink);
+}
+.btn-slice:hover {
+  background: #ffb941;
+  color: var(--slice-ink);
+}
+.btn-line {
+  border-color: var(--line-strong);
+  color: var(--text);
+  background: var(--surface);
+}
+.btn-line:hover {
+  border-color: var(--text);
+  color: var(--text);
+}
+.btn-lg {
+  height: 54px;
+  padding: 0 26px;
+  font-size: 1.04rem;
+}
+.btn-sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 0.9rem;
+  gap: 8px;
+}
+
+/* ---------- labels ---------- */
+/* An index and a name in mono, after a small square of colour: "01 / Scan". */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 0.76rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.eyebrow::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--c, var(--accent));
+}
+.eyebrow b {
+  font-weight: 600;
+  color: var(--text);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font: 600 0.74rem/1.3 var(--mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--c, var(--muted)) var(--chip-ink), var(--text));
+  background: color-mix(in srgb, var(--c, var(--muted)) 13%, transparent);
+}
+.chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c, currentColor);
+}
+.chip.safe {
+  --c: var(--risk-safe);
+}
+.chip.app {
+  --c: var(--risk-app);
+}
+.chip.critical {
+  --c: var(--risk-critical);
+}
+.chip.unknown {
+  --c: var(--risk-unknown);
+}
+/* the older name of a verdict label, kept for the text pages */
+.tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 0.78rem/1.3 var(--mono);
+  color: color-mix(in srgb, var(--c, var(--muted)) var(--chip-ink), var(--text));
+}
+.tier::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--c, currentColor);
+}
+
+/* ---------- the capacity bar ---------- */
+/* A drive's usage bar, the site's divider: slices in the chart colours. */
+.capbar {
+  display: flex;
+  height: 6px;
+  gap: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.capbar i {
+  display: block;
+  height: 100%;
+}
+.capbar i:nth-child(1) {
+  flex: 34;
+  background: var(--c1);
+}
+.capbar i:nth-child(2) {
+  flex: 21;
+  background: var(--c2);
+}
+.capbar i:nth-child(3) {
+  flex: 13;
+  background: var(--c3);
+}
+.capbar i:nth-child(4) {
+  flex: 8;
+  background: var(--c4);
+}
+.capbar i:nth-child(5) {
+  flex: 6;
+  background: var(--c5);
+}
+.capbar i:nth-child(6) {
+  flex: 5;
+  background: var(--slice);
+}
+.capbar i:nth-child(7) {
+  flex: 13;
+  background: var(--line);
+}
+
+/* ---------- sections ---------- */
+.section {
+  padding: clamp(64px, 8vw, 104px) 0;
+  border-top: 1px solid var(--line);
+  /* laid out and drawn when it comes near the screen, not all at load */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+/* "spec sheet" layout: an index column on the left, content on the right */
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 40px 64px;
+}
+.sheet > .idx h2 {
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+}
+.sheet > .idx {
+  position: sticky;
+  top: 100px;
+  align-self: start;
+  display: grid;
+  gap: 14px;
+}
+.sheet > .idx p {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.head {
+  display: grid;
+  gap: 16px;
+  max-width: 780px;
+  margin-bottom: 44px;
+}
+.head p {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.grid-bg {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+@media (max-width: 900px) {
+  .sheet {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .sheet > .idx {
+    position: static;
+  }
+}
+
+/* ---------- screenshots ---------- */
+/* .shot-light and .shot-dark are on each screenshot's <picture>; .window on its <img>. */
+.window {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+}
+.shot-dark {
+  display: none !important;
+}
+:root[data-theme="dark"] .shot-light {
+  display: none !important;
+}
+:root[data-theme="dark"] .shot-dark {
+  display: block !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shot-light {
+    display: none !important;
+  }
+  :root:not([data-theme="light"]) .shot-dark {
+    display: block !important;
+  }
+}
+
+/* ---------- text pages ---------- */
+.page-head {
+  padding: clamp(56px, 8vw, 96px) 0 0;
+}
+.page-head .crumb {
+  display: block;
+  margin-bottom: 22px;
+  font: 500 0.8rem/1 var(--mono);
+  color: var(--dim);
+}
+.page-head .crumb a {
+  color: var(--dim);
+  text-decoration: none;
+}
+.page-head .crumb a:hover {
+  color: var(--text);
+}
+.page-head h1 {
+  max-width: 18ch;
+}
+.page-head .lead {
+  margin-top: 20px;
+}
+.page-head .capbar {
+  margin-top: clamp(40px, 6vw, 64px);
+}
+.page-head .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.prose {
+  max-width: 72ch;
+}
+.prose h2 {
+  margin: 48px 0 14px;
+  font-size: 1.45rem;
+}
+.prose h2:first-child {
+  margin-top: 0;
+}
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+.prose li {
+  margin: 6px 0;
+}
+.prose strong {
+  color: var(--text);
+}
+.prose code,
+.code-inline {
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: 0.86em;
+  color: var(--text);
+}
+dl.facts {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+dl.facts div {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 18px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+dl.facts dt {
+  font: 500 0.82rem/1.6 var(--mono);
+  color: var(--dim);
+}
+dl.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  dl.facts div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--panel-text);
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+/* ---------- questions ---------- */
+details {
+  border-bottom: 1px solid var(--line);
+}
+details:first-of-type {
+  border-top: 1px solid var(--line);
+}
+summary {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 0;
+  font: 650 1.04rem/1.4 var(--sans);
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: "+";
+  margin-left: auto;
+  font: 400 1.3rem/1 var(--mono);
+  color: var(--dim);
+  transition: transform 0.2s;
+}
+details[open] summary::after {
+  transform: rotate(45deg);
+  color: var(--text);
+}
+summary:hover {
+  color: var(--accent);
+}
+details p {
+  padding: 0 40px 20px 0;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  body {
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* content right after a page head */
+.page-head + .wrap {
+  padding-block: 56px 104px;
+}

@@ -1,0 +1,103 @@
+---
+// An app screenshot in the visitor's theme: the light one, or the dark one in
+// dark mode (both are in the page; CSS in global.css shows one, and the hidden
+// one is never downloaded, as it loads lazily). The files are
+// src/assets/screens/<name>-light.png and <name>-dark.png, real captures of the
+// app; the build turns them into AVIF and WebP in a few widths, with a PNG
+// fallback. While they are missing, a plain frame with the logo stands in.
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { APP_NAME } from "../site";
+
+interface Props {
+  name: string; // file stem in src/assets/screens/, with -light and -dark versions
+  alt: string;
+  class?: string;
+  /** For a screenshot at the top of a page (the largest thing on screen when it opens). */
+  eager?: boolean;
+  /** How wide it is drawn, for the browser to pick a size (the `sizes` attribute). */
+  sizes?: string;
+}
+const { name, alt, class: cls, eager = false, sizes = "(max-width: 1248px) calc(100vw - 48px), 1200px" } = Astro.props;
+// The captures' size in pixels; the stand-in frame keeps the same shape.
+const W = 2062;
+const H = 1303;
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.png", { eager: true });
+const light = files[`../assets/screens/${name}-light.png`]?.default;
+const dark = files[`../assets/screens/${name}-dark.png`]?.default;
+const common = {
+  alt,
+  sizes,
+  // up to the full capture, for sharp text on high-density screens
+  widths: [480, 760, 1100, 1600, W],
+  formats: ["avif", "webp"] as const,
+  fallbackFormat: "png" as const,
+  class: ["window", cls].filter(Boolean).join(" "),
+  decoding: "async" as const,
+};
+---
+{light && dark ? (
+  <>
+    <Picture src={light} {...common} formats={[...common.formats]} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} pictureAttributes={{ class: "shot-light" }} />
+    <Picture src={dark} {...common} formats={[...common.formats]} loading="lazy" pictureAttributes={{ class: "shot-dark" }} />
+  </>
+) : (
+  <div class:list={["window", "shot-frame", cls]} role="img" aria-label={`${alt} (screenshot coming soon)`} style={`aspect-ratio: ${W} / ${H}`}>
+    <div class="bar" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="body" aria-hidden="true">
+      <img src="/icon.svg" alt="" width="72" height="72" />
+      <b>{APP_NAME}</b>
+      <span>Screenshot coming soon</span>
+    </div>
+  </div>
+)}
+
+<style>
+  .shot-frame {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--surface);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 18px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-alt);
+  }
+  .bar span {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--dim);
+    border-radius: 2px;
+  }
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--muted);
+    background:
+      radial-gradient(circle at 50% 45%, var(--accent-soft), transparent 55%),
+      var(--surface);
+  }
+  .body img {
+    margin-bottom: 8px;
+  }
+  .body b {
+    font-family: var(--display);
+    font-size: 1.4rem;
+    color: var(--text);
+  }
+  .body span {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+</style>
