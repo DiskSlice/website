@@ -14,7 +14,7 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     version: "0.1.0",
-    date: "2026-12-14",
+    date: "2026-12-15",
     summary: {
       en: "The first version: see where your disk space went, what each folder is, and remove what you don't need with an undo.",
       ro: "Prima versiune: vezi unde s-a dus spațiul de pe disc, ce este fiecare folder, și elimină ce nu-ți trebuie, cu posibilitatea de a anula.",
