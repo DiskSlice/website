@@ -41,10 +41,20 @@ export const WINGET_ID = "SoftwareHive.DiskSlice";
 /** Shown on the download page once Microsoft has accepted the package into winget. */
 export const WINGET_READY = false;
 
+/** The GitHub organization that holds the code: the project's public profile. */
+export const GITHUB_ORG = "https://github.com/DiskSlice";
+/** Where bugs and ideas are reported in public. */
+export const ISSUES = `${SOURCE}/issues`;
+
+/** The registered office, in parts for the structured data; `address` joins them. */
+const OFFICE = { street: "Str. Zorilor 23", village: "Sat Voicești", postalCode: "247745", county: "Vâlcea", country: "Romania", countryCode: "RO" };
+
 export const COMPANY = {
   name: "SOFTWARE HIVE S.R.L.",
   site: "https://softwarehive.ro",
-  address: "Str. Zorilor 23, Sat Voicești, 247745, Județul Vâlcea, Romania",
+  logo: "https://softwarehive.ro/logo.svg",
+  office: OFFICE,
+  address: `${OFFICE.street}, ${OFFICE.village}, ${OFFICE.postalCode}, Județul ${OFFICE.county}, ${OFFICE.country}`,
   register: "J2026020677006",
   euid: "ROONRC.J2026020677006",
   vat: "RO54366095",

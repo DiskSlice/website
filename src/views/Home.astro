@@ -5,6 +5,7 @@ import DownloadButton from "../components/DownloadButton.astro";
 import Shot from "../components/Shot.astro";
 import Sunburst from "../components/Sunburst.astro";
 import { FAQ } from "../data/faq";
+import { ORG_ID } from "../data/organization";
 import { RULE_COUNT } from "../data/features";
 import { DEMO_DRIVE, DEMO_CAPACITY_GB, fmtGB } from "../data/demo";
 import { APP_NAME, LATEST_VERSION, SITE, COMPANY, SOURCE, DOWNLOAD, DOWNLOAD_READY } from "../site";
@@ -28,9 +29,16 @@ const app = {
   codeRepository: SOURCE,
   ...(DOWNLOAD_READY ? { downloadUrl: DOWNLOAD } : {}),
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  publisher: { "@type": "Organization", name: "Software Hive S.R.L.", url: COMPANY.site },
+  publisher: { "@type": "Organization", "@id": ORG_ID, name: "Software Hive", url: COMPANY.site },
 };
-const website = { "@context": "https://schema.org", "@type": "WebSite", name: APP_NAME, url: `${SITE}/` };
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: APP_NAME,
+  url: `${SITE}/`,
+  inLanguage: "en",
+  publisher: { "@id": ORG_ID },
+};
 
 const COLORS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--slice)", "var(--c6)"];
 const used = DEMO_DRIVE.gb!;

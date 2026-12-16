@@ -4,6 +4,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Fonts from "../components/Fonts.astro";
 import { SITE, APP_NAME } from "../site";
+import { ORGANIZATION } from "../data/organization";
 
 interface Props {
   /** Short page title; the home page passes none. Also the page's name in the breadcrumb data. */
@@ -20,8 +21,12 @@ const canonical = new URL(Astro.url.pathname, SITE).href;
 const ogImage = `${SITE}/og.png`;
 const ogImageAlt = `${APP_NAME}: Your disk, sliced open. A sunburst chart of an example drive.`;
 
-// Every page but the home page sits one step under it, as its path line shows.
-const data = [...jsonLd];
+// The same page as Markdown, written after the build (scripts/markdown.mjs).
+const markdown = new URL(`${Astro.url.pathname}index.md`, SITE).href;
+
+// Every page names who publishes it; every page but the home page sits one
+// step under it, as its path line shows.
+const data = [ORGANIZATION, ...jsonLd];
 if (title && !noindex) {
   data.push({
     "@context": "https://schema.org",
@@ -45,6 +50,7 @@ const headScript = `(function(){var d=document.documentElement;try{var t=localSt
     <Fonts />
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <link rel="alternate" type="text/markdown" href={markdown} />}
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
