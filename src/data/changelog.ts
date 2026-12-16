@@ -1,17 +1,44 @@
 // What each version brought, newest first. The first entry also feeds
 // /latest.json, which the app reads once a day to show its "new version" note.
-// The `ro` texts are for the app's note in Romanian; the site uses `en`.
+// The site uses `en`. The app's note shows `summary` in the app's language
+// (0.2.1 and later; 0.2.0 reads only `en` and `ro`), else in English.
 export type Lang = "en" | "ro";
+/** The app's other languages: a summary only, for its note. */
+export type NoteLang = "de" | "es" | "fr" | "pt-BR";
 
 export interface Release {
   version: string;
   date: string;
   /** One line, shown in the app's notification too. */
-  summary: Record<Lang, string>;
+  summary: Record<Lang, string> & Partial<Record<NoteLang, string>>;
   items: Record<Lang, string[]>;
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.2.1",
+    date: "2026-12-16",
+    summary: {
+      en: "Disk health reads the drives inside more Intel RST RAID arrays, and a Copy diagnostics button helps report a problem.",
+      ro: "Starea discurilor citește unitățile din mai multe matrice RAID Intel RST, iar butonul Copiază diagnosticul ajută la raportarea unei probleme.",
+      de: "Die Seite Datenträgerzustand liest die Laufwerke in mehr Intel-RST-RAID-Verbünden, und die Schaltfläche Diagnose kopieren hilft, ein Problem zu melden.",
+      es: "La página Estado del disco lee las unidades de más matrices RAID Intel RST, y el botón Copiar diagnóstico ayuda a informar de un problema.",
+      fr: "La page Santé des disques lit les disques de davantage de grappes RAID Intel RST, et le bouton Copier le diagnostic aide à signaler un problème.",
+      "pt-BR": "A página Integridade do disco lê as unidades de mais arranjos RAID Intel RST, e o botão Copiar diagnóstico ajuda a relatar um problema.",
+    },
+    items: {
+      en: [
+        "Drives inside an Intel RST RAID are recognised across makers: by their EUI-64 or NGUID in any form, or by serial and namespace for drives that have neither (such as some SK hynix SSDs)",
+        "Copy diagnostics on the Disk health page: what DiskSlice asked and what each drive and controller answered, without serial numbers or file names",
+        "The new-version note appears in the app's language",
+      ],
+      ro: [
+        "Unitățile dintr-un RAID Intel RST sunt recunoscute indiferent de producător: după EUI-64 sau NGUID, în orice formă, sau după numărul de serie și namespace la cele care nu le au (cum sunt unele SSD-uri SK hynix)",
+        "Copiază diagnosticul, pe pagina Starea discurilor: ce a întrebat DiskSlice și ce a răspuns fiecare unitate și controller, fără numere de serie sau nume de fișiere",
+        "Nota despre o versiune nouă apare în limba aplicației",
+      ],
+    },
+  },
   {
     version: "0.2.0",
     date: "2026-12-16",
