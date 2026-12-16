@@ -9,8 +9,8 @@ import { DOWNLOAD_READY, APP_NAME, INSTALLER_NAME, INSTALLER_SHA256, INSTALLER_S
 const r = RELEASES[0];
 const hashCmd = `Get-FileHash .\\${INSTALLER_NAME} -Algorithm SHA256`;
 ---
-<Base title="Download" description={`Download ${APP_NAME} for Windows 10 and 11. Free, no account, works offline.`}>
-  <PageHead title={`Download ${APP_NAME}.`} crumb="download" lead="Free, no account, no ads. It installs for your user only, without admin rights.">
+<Base title="Download" description={`Download ${APP_NAME} for Windows 10 and 11. Free and open source, no account, works offline.`}>
+  <PageHead title={`Download ${APP_NAME}.`} crumb="download" lead="Free and open source, with no account and no ads. It installs for your user only, without admin rights.">
     <div class="actions">
       <DownloadButton large slice />
       {!DOWNLOAD_READY && <span class="soon-note mono">v{LATEST_VERSION} is almost ready: the download appears here on release day.</span>}

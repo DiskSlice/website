@@ -10,7 +10,7 @@ import { DEMO_DRIVE, DEMO_CAPACITY_GB, fmtGB } from "../data/demo";
 import { APP_NAME, LATEST_VERSION, SITE, COMPANY, SOURCE, DOWNLOAD, DOWNLOAD_READY } from "../site";
 
 const description =
-  "Free disk space analyzer for Windows 10 and 11. See where your space went, what each folder is and what removing it costs. Works offline.";
+  "Free, open-source disk space analyzer for Windows 10 and 11. See where your space went, what each folder is and what removing it costs. Works offline.";
 
 // What the app is, for search engines: only facts the page states.
 const app = {
@@ -176,11 +176,11 @@ const views = [
   <section class="hero grid-bg">
     <div class="wrap hero-grid">
       <div class="copy">
-        <span class="eyebrow">Disk space analyzer · Windows 10 and 11 · v{LATEST_VERSION}</span>
+        <span class="eyebrow">Open-source disk space analyzer · Windows 10 and 11 · v{LATEST_VERSION}</span>
         <h1>Your disk, <span class="cut">sliced</span> open.</h1>
         <p class="lead">
           {APP_NAME} maps every folder on a drive, says what it is and what removing it costs, and keeps a way
-          back for everything it moves. Free, and it never needs the internet.
+          back for everything it moves. Free and <a href={SOURCE}>open source</a>, and it never needs the internet.
         </p>
         <div class="cta">
           <DownloadButton large slice />
@@ -191,6 +191,8 @@ const views = [
           <div><dt>rules</dt><dd>{RULE_COUNT} folders it can explain</dd></div>
           <div><dt>removal</dt><dd>quarantine, 7 days to restore</dd></div>
           <div><dt>uploads</dt><dd>0 bytes, no account</dd></div>
+          <div><dt>price</dt><dd>free, no ads, no trial</dd></div>
+          <div><dt>code</dt><dd>open source, GNU AGPL</dd></div>
         </dl>
       </div>
       <div class="chart">
