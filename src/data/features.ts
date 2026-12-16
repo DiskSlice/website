@@ -70,6 +70,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         points: [
           "Size and size on disk, slack, compression ratio, dates, attributes and owner.",
           "Link targets and hard links. Cloud files that are online-only carry a badge.",
+          "A preview of the file, rename in place, and who can access a folder (its NTFS permissions).",
+          "Ask an AI: a ready-made, detailed question about a folder to paste into the assistant you use. Your user name is hidden, and DiskSlice sends nothing itself.",
         ],
       },
       {
@@ -89,6 +91,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
           "Scheduled snapshots through Task Scheduler, with a Windows notification when free space runs low or a drive grows fast.",
           "A scheduled snapshot can also write a report (HTML, PDF, Excel, CSV or JSON) to a folder you choose, keeping only its newest ones.",
           ".dslice snapshot files can be opened on another PC.",
+          "CSV exports from WizTree and WinDirStat open as browsable, read-only trees.",
         ],
       },
       {
@@ -98,6 +101,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
           "Found by size, then a 16 KB hash of the start and end, then a full SHA-256.",
           "Files that are already hard links of each other are left out.",
           "Extra copies can be quarantined or replaced with NTFS hard links, checked again before the swap.",
+          "Empty folders and zero-byte files, listed on their own.",
         ],
       },
     ],
@@ -200,6 +204,24 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         points: [
           "Optional live updates of the map while files change.",
           "Which processes are writing to disk, how much and where. This part needs Administrator.",
+        ],
+      },
+      {
+        icon: "shield",
+        title: "Disk health",
+        points: [
+          "Windows' own verdict for each disk, and what the drive reports about itself: temperature, wear, spare capacity, data written and error counts, each explained.",
+          "Read-only: no tests are run and nothing is changed. There is no invented score.",
+          "Drives inside an Intel RST RAID are shown one by one (as Administrator), never mixed up with the RAID volume.",
+        ],
+      },
+      {
+        icon: "bell",
+        title: "Watch my drives",
+        points: [
+          "Optional: every hour and at sign-in, a quick check of free space, the fill-up forecast and disk health, without scanning.",
+          "It runs through Windows Task Scheduler, so no program stays open in the background.",
+          "Each situation is reported once, as a Windows notification that opens DiskSlice at that drive.",
         ],
       },
       {

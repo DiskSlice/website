@@ -17,7 +17,11 @@ export const FAQ_GROUPS: { title: string; items: [string, string][] }[] = [
         "Why does it ask for Administrator?",
         "It doesn't have to. DiskSlice starts with standard rights and never elevates on its own. If you choose Restart as Administrator, it can read the NTFS master file table directly, which is much faster and includes folders your account can't open. Shadow-copy sizes, the full NTFS metadata breakdown and the write monitor need it too. Without it, DiskSlice uses a parallel folder walker and says what it could not measure.",
       ],
-      ["Does it run on Mac or Linux?", "No. It runs on Windows 10 (version 2004 or later) and Windows 11, 64-bit (x64)."],
+      ["Does it run on Mac or Linux?", "No. It runs on Windows 10 (version 2004 or later) and Windows 11, 64-bit: x64, and ARM64 for Windows on ARM PCs, each with its own installer."],
+      [
+        "Which languages does it speak?",
+        "English, Romanian, German, Spanish, French and Portuguese (Brazil): the app, the explanations of its folder rules, the installer and the Explorer menu entry. It follows Windows' language, and you can pick another in Settings.",
+      ],
     ],
   },
   {

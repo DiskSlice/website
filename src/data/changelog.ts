@@ -13,6 +13,44 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.2.0",
+    date: "2026-12-16",
+    summary: {
+      en: "Six languages, disk health for every drive, and an optional hourly check that tells you when a drive fills up or needs attention.",
+      ro: "Șase limbi, starea fiecărui disc și o verificare opțională, din oră în oră, care îți spune când un disc se umple sau are nevoie de atenție.",
+    },
+    items: {
+      en: [
+        "In your language: English, Romanian, German, Spanish, French and Portuguese (Brazil), for the app, the folder rules, the installer and the Explorer menu",
+        "Disk health: Windows' verdict and what each drive reports about itself (temperature, wear, spare capacity, data written, errors), read-only, with no invented score",
+        "Drives inside an Intel RST RAID are shown one by one, as Administrator",
+        "Watch my drives: an optional check every hour and at sign-in, through Task Scheduler, with one Windows notification per situation",
+        "Ask an AI: a detailed question about a folder, ready to paste into the assistant you use",
+        "Empty folders and zero-byte files, in their own list",
+        "WizTree and WinDirStat CSV exports open as read-only trees",
+        "Preview, rename and NTFS permissions in the details panel",
+        "Keyboard shortcuts (press ?) and the chart as a PNG image",
+        "A clearer offer to run as Administrator, and a setting to always start that way",
+        "A native build for Windows on ARM (ARM64)",
+        "Fixed: saving exports failed in 0.1.0",
+      ],
+      ro: [
+        "În limba ta: engleză, română, germană, spaniolă, franceză și portugheză (Brazilia), pentru aplicație, regulile pentru foldere, instalare și meniul din Explorer",
+        "Starea discurilor: verdictul Windows și ce raportează fiecare unitate despre ea (temperatură, uzură, rezervă, date scrise, erori), doar citire, fără un scor inventat",
+        "Unitățile dintr-un RAID Intel RST apar una câte una, ca Administrator",
+        "Supraveghează unitățile: o verificare opțională la fiecare oră și la conectare, prin Task Scheduler, cu o singură notificare Windows pentru fiecare situație",
+        "Întreabă un AI: o întrebare detaliată despre un folder, gata de lipit în asistentul pe care îl folosești",
+        "Foldere goale și fișiere de zero octeți, într-o listă separată",
+        "Exporturile CSV din WizTree și WinDirStat se deschid ca arbori, doar pentru citire",
+        "Previzualizare, redenumire și permisiuni NTFS în panoul de detalii",
+        "Scurtături de tastatură (apasă ?) și graficul ca imagine PNG",
+        "O ofertă mai clară de a rula ca Administrator și o setare pentru a porni mereu așa",
+        "Un build nativ pentru Windows on ARM (ARM64)",
+        "Reparat: salvarea exporturilor nu funcționa în 0.1.0",
+      ],
+    },
+  },
+  {
     version: "0.1.0",
     date: "2026-12-15",
     summary: {

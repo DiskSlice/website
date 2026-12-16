@@ -4,7 +4,7 @@ import PageHead from "../components/PageHead.astro";
 import DownloadButton from "../components/DownloadButton.astro";
 import Shot from "../components/Shot.astro";
 import { RELEASES } from "../data/changelog";
-import { DOWNLOAD_READY, APP_NAME, INSTALLER_NAME, INSTALLER_SHA256, INSTALLER_SIZE, LATEST_VERSION, LATEST_DATE, WINGET_ID, WINGET_READY, PORTABLE_DOWNLOAD, RELEASE_PAGE } from "../site";
+import { DOWNLOAD_READY, APP_NAME, INSTALLER_NAME, INSTALLER_SHA256, INSTALLER_SIZE, LATEST_VERSION, LATEST_DATE, WINGET_ID, WINGET_READY, PORTABLE_DOWNLOAD, RELEASE_PAGE, ARM64_READY, ARM64_INSTALLER_NAME, ARM64_DOWNLOAD, ARM64_SHA256, ARM64_SIZE, ARM64_PORTABLE_DOWNLOAD } from "../site";
 
 const r = RELEASES[0];
 const hashCmd = `Get-FileHash .\\${INSTALLER_NAME} -Algorithm SHA256`;
@@ -37,6 +37,22 @@ const hashCmd = `Get-FileHash .\\${INSTALLER_NAME} -Algorithm SHA256`;
         </dl>
       </section>
 
+      {DOWNLOAD_READY && ARM64_READY && (
+        <section class="file card arm">
+          <header>
+            <img src="/icon.svg" alt="" width="44" height="44" />
+            <div>
+              <a class="mono" href={ARM64_DOWNLOAD}>{ARM64_INSTALLER_NAME}</a>
+              <span>Windows on ARM · ARM64 · per user</span>
+            </div>
+          </header>
+          <dl class="facts">
+            <div><dt>size</dt><dd>{ARM64_SIZE}</dd></div>
+            <div><dt>sha-256</dt><dd class="mono sha">{ARM64_SHA256}</dd></div>
+          </dl>
+        </section>
+      )}
+
       <section class="step">
         <span class="eyebrow" style="--c:var(--risk-safe)"><b>01</b> / Check the file</span>
         <p class="muted">In PowerShell, in the folder where you saved the installer. The Hash it prints must match the SHA-256 above.</p>
@@ -63,7 +79,7 @@ const hashCmd = `Get-FileHash .\\${INSTALLER_NAME} -Algorithm SHA256`;
         <h2>Requirements</h2>
         <dl class="facts">
           <div><dt>windows</dt><dd>Windows 10 version 2004 or later, or Windows 11.</dd></div>
-          <div><dt>processor</dt><dd>64-bit (x64).</dd></div>
+          <div><dt>processor</dt><dd>64-bit: x64 (Intel, AMD) or ARM64 (Snapdragon and other Windows on ARM PCs), each with its own installer.</dd></div>
           <div><dt>webview2</dt><dd>Included in Windows 11. On Windows 10, if it is missing, the installer gets it from Microsoft.</dd></div>
         </dl>
       </section>
@@ -73,7 +89,7 @@ const hashCmd = `Get-FileHash .\\${INSTALLER_NAME} -Algorithm SHA256`;
           <div><dt>installs to</dt><dd><code class="code-inline">%LOCALAPPDATA%</code>, for your user. No admin rights needed.</dd></div>
           <div><dt>your data</dt><dd>Settings, snapshots and the log in <code class="code-inline">%LOCALAPPDATA%\DiskSlice</code>.</dd></div>
           <div><dt>administrator</dt><dd>Not needed to run it. Restart as Administrator makes scans faster and turns on a few more measurements.</dd></div>
-          <div><dt>portable</dt><dd>{DOWNLOAD_READY ? <a href={PORTABLE_DOWNLOAD}>The portable zip</a> : "A portable zip"} runs from any folder and keeps its data in a <code class="code-inline">DiskSliceData</code> folder beside it.{DOWNLOAD_READY && <> Its SHA-256 is in the <a href={RELEASE_PAGE}>release notes on GitHub</a>.</>}</dd></div>
+          <div><dt>portable</dt><dd>{DOWNLOAD_READY ? <a href={PORTABLE_DOWNLOAD}>The portable zip</a> : "A portable zip"}{DOWNLOAD_READY && ARM64_READY && <> (or <a href={ARM64_PORTABLE_DOWNLOAD}>for ARM64</a>)</>} runs from any folder and keeps its data in a <code class="code-inline">DiskSliceData</code> folder beside it.{DOWNLOAD_READY && <> Its SHA-256 is in the <a href={RELEASE_PAGE}>release notes on GitHub</a>.</>}</dd></div>
           <div><dt>command line</dt><dd><code class="code-inline">diskslice-cli.exe</code> is installed next to the app.</dd></div>
           <div><dt>updates</dt><dd>The app never updates itself. Once a day it checks for a new version and shows a note; only the version number is sent, and the check can be turned off in Settings.</dd></div>
           <div><dt>uninstall</dt><dd>Windows Settings, Apps, {APP_NAME}, Uninstall.</dd></div>
@@ -145,6 +161,11 @@ const hashCmd = `Get-FileHash .\\${INSTALLER_NAME} -Algorithm SHA256`;
   .state.ready {
     color: color-mix(in srgb, var(--ok) var(--chip-ink), var(--text)) !important;
     background: color-mix(in srgb, var(--ok) 14%, transparent);
+  }
+  .file header a {
+    font-size: 0.92rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
   .file .facts {
     border-top: 0;
