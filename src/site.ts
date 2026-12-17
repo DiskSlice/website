@@ -7,9 +7,9 @@ export const SITE = "https://diskslice.com";
 export const APP_NAME = "DiskSlice";
 
 /** The `[workspace.package] version` in the app's Cargo.toml. */
-export const LATEST_VERSION = "0.2.1";
+export const LATEST_VERSION = "0.2.2";
 /** Release date of LATEST_VERSION (yyyy-mm-dd). */
-export const LATEST_DATE = "2026-12-16";
+export const LATEST_DATE = "2026-12-17";
 export const INSTALLER_NAME = `DiskSlice-setup-${LATEST_VERSION}.exe`;
 /** The app's source code (GNU AGPL), where each release's files are published. */
 export const SOURCE = "https://github.com/DiskSlice/diskslice";
@@ -21,7 +21,7 @@ export const RELEASE_PAGE = `${SOURCE}/releases/tag/v${LATEST_VERSION}`;
  */
 export const DOWNLOAD = `${SOURCE}/releases/download/v${LATEST_VERSION}/${INSTALLER_NAME}`;
 /** From scripts\package.ps1 -Release (also in the GitHub release notes). */
-export const INSTALLER_SHA256 = "9d9c89b2c611be19e656c169cfbcc85fd1846368a8521b3490a691713536f774";
+export const INSTALLER_SHA256 = "8c0cad4724e13dddd06a01afe8675b5f2ef925a493902c35f63ed0d6270ade12";
 /** Shown on the download page. */
 export const INSTALLER_SIZE = "9.1 MB";
 /** The portable zip of the same release. */
@@ -30,7 +30,7 @@ export const PORTABLE_DOWNLOAD = `${SOURCE}/releases/download/v${LATEST_VERSION}
 /** The same release for Windows on ARM (ARM64); empty SHA-256 hides it. */
 export const ARM64_INSTALLER_NAME = `DiskSlice-setup-${LATEST_VERSION}-arm64.exe`;
 export const ARM64_DOWNLOAD = `${SOURCE}/releases/download/v${LATEST_VERSION}/${ARM64_INSTALLER_NAME}`;
-export const ARM64_SHA256 = "93f7375e064bc75ba4dbef0aa83dc4f158f8650a76f178b3af21a2324158e591";
+export const ARM64_SHA256 = "184888982220376eb97590bcd183894768ddc2bb5b804f4da4d56df8f0b42308";
 export const ARM64_SIZE = "7.7 MB";
 export const ARM64_PORTABLE_NAME = `DiskSlice-${LATEST_VERSION}-portable-arm64.zip`;
 export const ARM64_PORTABLE_DOWNLOAD = `${SOURCE}/releases/download/v${LATEST_VERSION}/${ARM64_PORTABLE_NAME}`;

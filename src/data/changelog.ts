@@ -16,6 +16,38 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.2.2",
+    date: "2026-12-17",
+    summary: {
+      en: "Pages that need a scan say so and can start one, Compare offers only what can be compared, and project commands run in the project folder.",
+      ro: "Paginile care au nevoie de o scanare spun asta și o pot porni, Compară oferă doar ce se poate compara, iar comenzile de proiect rulează în folderul proiectului.",
+      de: "Seiten, die einen Scan brauchen, sagen es und können ihn starten, Vergleichen bietet nur an, was sich vergleichen lässt, und Projektbefehle laufen im Projektordner.",
+      es: "Las páginas que necesitan un análisis lo dicen y pueden iniciarlo, Comparar ofrece solo lo que se puede comparar y los comandos de proyecto se ejecutan en la carpeta del proyecto.",
+      fr: "Les pages qui ont besoin d'une analyse le disent et peuvent la lancer, Comparer ne propose que ce qui peut l'être, et les commandes de projet s'exécutent dans le dossier du projet.",
+      "pt-BR": "As páginas que precisam de uma análise dizem isso e podem iniciá-la, Comparar oferece só o que pode ser comparado, e os comandos de projeto rodam na pasta do projeto.",
+    },
+    items: {
+      en: [
+        "Run… for cargo clean, npm install, gradlew clean and dotnet clean runs in the project folder, shown before it runs and written to the log",
+        "Applications, Duplicates, Hidden Space and Special Cleaners say what they need, scan a drive from the page, show a running scan, retry a failed one and explain data opened from a file",
+        "Compare offers only later snapshots of the same drive, or a complete scan of it, with a button to scan when there is nothing newer",
+        "A scan stopped before it finished is not saved as a snapshot or compared",
+        "Remove waits for the scan to finish; viewing a snapshot asks before it closes the open scan; Live Monitor says up front that it needs Administrator rights",
+        "Special Cleaners measure again after a removal; Duplicates selects only the groups it shows and marks the list as out of date after removing or linking",
+        "Known errors appear in the app's language",
+      ],
+      ro: [
+        "Rulează… pentru cargo clean, npm install, gradlew clean și dotnet clean pornește în folderul proiectului, arătat înainte și scris în jurnal",
+        "Aplicații, Duplicate, Spațiu ascuns și Curățare specială spun de ce au nevoie, scanează o unitate direct din pagină, arată scanarea în curs, reîncearcă una eșuată și explică datele deschise dintr-un fișier",
+        "Compară oferă doar instantanee mai noi ale aceleiași unități sau o scanare completă a ei, cu un buton de scanare când nu există nimic mai nou",
+        "O scanare oprită înainte de final nu mai e salvată ca instantaneu și nu mai e comparată",
+        "Eliminarea așteaptă terminarea scanării; deschiderea unui instantaneu cere confirmare înainte să închidă scanarea curentă; Monitor live spune de la început că are nevoie de drepturi de Administrator",
+        "Curățări speciale măsoară din nou după o eliminare; Duplicate selectează doar grupurile afișate și marchează lista ca neactualizată după eliminare sau legare",
+        "Erorile cunoscute apar în limba aplicației",
+      ],
+    },
+  },
+  {
     version: "0.2.1",
     date: "2026-12-16",
     summary: {
