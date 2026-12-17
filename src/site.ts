@@ -20,6 +20,12 @@ export const RELEASE_PAGE = `${SOURCE}/releases/tag/v${LATEST_VERSION}`;
  * While it or INSTALLER_SHA256 is empty, the buttons say "Coming soon".
  */
 export const DOWNLOAD = `${SOURCE}/releases/download/v${LATEST_VERSION}/${INSTALLER_NAME}`;
+/**
+ * Where the download buttons lead: the DiskSlice page on dappcdn.com, which
+ * offers the same installer. The GitHub file (DOWNLOAD) stays one click away,
+ * as the small "direct download" link beside the main buttons.
+ */
+export const MIRROR_DOWNLOAD = "https://dappcdn.com/download/utilities/diskslice";
 /** From scripts\package.ps1 -Release (also in the GitHub release notes). */
 export const INSTALLER_SHA256 = "8c0cad4724e13dddd06a01afe8675b5f2ef925a493902c35f63ed0d6270ade12";
 /** Shown on the download page. */

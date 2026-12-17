@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import DownloadButton from "../components/DownloadButton.astro";
+import DirectDownload from "../components/DirectDownload.astro";
 import Shot from "../components/Shot.astro";
 import Sunburst from "../components/Sunburst.astro";
 import { FAQ } from "../data/faq";
@@ -194,6 +195,7 @@ const views = [
           <DownloadButton large slice />
           <a class="btn btn-line btn-lg" href="/features/">How it works</a>
         </div>
+        <DirectDownload />
         <dl class="spec">
           <div><dt>scan</dt><dd>NTFS master file table as admin</dd></div>
           <div><dt>rules</dt><dd>{RULE_COUNT} folders it can explain</dd></div>

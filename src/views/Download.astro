@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import DownloadButton from "../components/DownloadButton.astro";
+import DirectDownload from "../components/DirectDownload.astro";
 import Shot from "../components/Shot.astro";
 import { RELEASES } from "../data/changelog";
 import { DOWNLOAD_READY, APP_NAME, INSTALLER_NAME, INSTALLER_SHA256, INSTALLER_SIZE, LATEST_VERSION, LATEST_DATE, WINGET_ID, WINGET_READY, PORTABLE_DOWNLOAD, RELEASE_PAGE, ARM64_READY, ARM64_INSTALLER_NAME, ARM64_DOWNLOAD, ARM64_SHA256, ARM64_SIZE, ARM64_PORTABLE_DOWNLOAD } from "../site";
@@ -15,6 +16,7 @@ const hashCmd = `Get-FileHash .\\${INSTALLER_NAME} -Algorithm SHA256`;
       <DownloadButton large slice />
       {!DOWNLOAD_READY && <span class="soon-note mono">v{LATEST_VERSION} is almost ready: the download appears here on release day.</span>}
     </div>
+    <DirectDownload />
     <p class="terms-note">Installing means you accept the <a href="/terms/">terms of use</a>: {APP_NAME} only removes what you choose, and keeping backups is up to you.</p>
   </PageHead>
 

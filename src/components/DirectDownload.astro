@@ -1,0 +1,27 @@
+---
+// The small line under a main download button: the installer straight from
+// the GitHub release, for those who prefer it to the download page the
+// button opens. Not in the header, where a second link would crowd the bar.
+import { DOWNLOAD, DOWNLOAD_READY, INSTALLER_SIZE } from "../site";
+---
+{DOWNLOAD_READY && (
+  <p class="direct">
+    or <a href={DOWNLOAD} data-windows-only>direct download from GitHub</a> <span>({INSTALLER_SIZE})</span>
+  </p>
+)}
+
+<style>
+  .direct {
+    margin: 10px 0 0;
+    font: 400 0.82rem/1.4 var(--mono);
+    color: var(--direct-color, var(--muted));
+  }
+  .direct a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .direct a:hover {
+    color: var(--direct-hover, var(--text));
+  }
+</style>

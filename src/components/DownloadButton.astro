@@ -1,6 +1,6 @@
 ---
 import Icon from "./Icon.astro";
-import { DOWNLOAD, DOWNLOAD_READY, LATEST_VERSION } from "../site";
+import { DOWNLOAD_READY, LATEST_VERSION, MIRROR_DOWNLOAD } from "../site";
 
 interface Props {
   small?: boolean;
@@ -11,7 +11,7 @@ interface Props {
 const { small = false, large = false, slice = false } = Astro.props;
 const cls = ["btn", slice ? "btn-slice" : "btn-primary", { "btn-sm": small, "btn-lg": large }];
 // Until the installer is published, the button leads to the download page, which says it's coming.
-const href = DOWNLOAD_READY ? DOWNLOAD : "/download/";
+const href = DOWNLOAD_READY ? MIRROR_DOWNLOAD : "/download/";
 const text = small ? "Download" : "Download for Windows";
 // Before the release a screen reader hears the visible words ("Download for
 // Windows soon") and what they mean; the name starts with the visible text,
